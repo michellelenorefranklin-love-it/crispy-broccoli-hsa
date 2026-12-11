@@ -1,0 +1,735 @@
+// Builds Architecture_Firm_Leadership_Development.pptx
+// Usage (from this directory): node build_deck.js
+// Requires: pptxgenjs, sharp, react, react-dom, react-icons (see package.json)
+
+const path = require("path");
+const pptxgen = require("pptxgenjs");
+const sharp = require("sharp");
+const React = require("react");
+const ReactDOMServer = require("react-dom/server");
+const Fi = require("react-icons/fi");
+const { applyTheme } = require("./apply_theme.js");
+
+const OUT_DIR = path.resolve(__dirname, "..");
+const ASSETS = path.join(OUT_DIR, "assets");
+const OUT_FILE = path.join(OUT_DIR, "Architecture_Firm_Leadership_Development.pptx");
+
+// ---------------------------------------------------------------- theme
+const HEX = {
+  charcoal: "24282C",
+  white: "FFFFFF",
+  slate: "5A6570",
+  warm: "F6F4EF",
+  terracotta: "A9573A",
+  blue: "4D6A7C",
+  stone: "DDD7CC",
+  sand: "ECE8E0",
+  graphite: "3A434C",
+  mist: "9AA3AB",
+};
+const THEME = {
+  name: "Atelier Leadership",
+  headFontFace: "Arial",
+  bodyFontFace: "Arial",
+  colors: {
+    dk1: HEX.charcoal, lt1: HEX.white, dk2: HEX.slate, lt2: HEX.warm,
+    accent1: HEX.terracotta, accent2: HEX.blue, accent3: HEX.stone,
+    accent4: HEX.sand, accent5: HEX.graphite, accent6: HEX.mist,
+    hlink: HEX.blue, folHlink: HEX.slate,
+  },
+};
+
+const pres = new pptxgen();
+pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
+pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
+pres.title = "Building the Next Generation of Leaders";
+pres.subject = "Executive Leadership Development Program — proposal for discussion";
+pres.author = "Leadership Development Proposal";
+
+const C = pres.SchemeColor;
+const COL = {
+  ink: C.text1, white: C.background1, slate: C.text2, warm: C.background2,
+  accent: C.accent1, blue: C.accent2, stone: C.accent3, sand: C.accent4,
+  graphite: C.accent5, mist: C.accent6,
+};
+
+const W = 13.333, H = 7.5, MX = 0.6, CW = W - 2 * MX; // content width 12.133
+
+// ---------------------------------------------------------------- layouts
+pres.defineSlideMaster({
+  title: "Dark Title",
+  background: { color: COL.ink },
+  objects: [],
+});
+
+pres.defineSlideMaster({
+  title: "Content",
+  background: { color: COL.warm },
+  objects: [
+    { placeholder: { options: { name: "eyebrow", type: "body", x: MX, y: 0.42, w: 10.6, h: 0.3, fontSize: 10, bold: true, color: COL.accent, charSpacing: 2, margin: 0, valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: MX, y: 0.74, w: 11.0, h: 0.95, fontSize: 25, color: COL.ink, align: "left", margin: 0, valign: "top", lineSpacingMultiple: 0.95 }, text: "" } },
+    { text: { text: "Executive Leadership Development Program  ·  Proposal for discussion  ·  Program elements shown are proposed, not established", options: { x: MX, y: 7.02, w: 10.5, h: 0.25, fontSize: 9, color: COL.slate, margin: 0 } } },
+  ],
+  slideNumber: { x: 12.23, y: 7.02, w: 0.5, h: 0.25, fontSize: 9, color: COL.slate, align: "right", margin: 0 },
+});
+
+pres.defineSlideMaster({
+  title: "Dark Closing",
+  background: { color: COL.ink },
+  objects: [],
+  slideNumber: { x: 12.23, y: 7.02, w: 0.5, h: 0.25, fontSize: 9, color: COL.mist, align: "right", margin: 0 },
+});
+
+// ---------------------------------------------------------------- helpers
+async function icon(Comp, hex, size = 256) {
+  const svg = ReactDOMServer.renderToStaticMarkup(React.createElement(Comp, { color: "#" + hex, size: String(size) }));
+  const buf = await sharp(Buffer.from(svg)).png().toBuffer();
+  return "image/png;base64," + buf.toString("base64");
+}
+
+function text(slide, t, o) {
+  slide.addText(t, Object.assign({ isTextBox: true, margin: 0, valign: "top", fontSize: 12, color: COL.ink }, o));
+}
+
+function rect(slide, o) {
+  slide.addShape(pres.shapes.RECTANGLE, Object.assign({ line: { type: "none" } }, o));
+}
+
+// The deck's motif: a three-step "section" glyph, read as the three tiers.
+// Each step is a floor plate; the active tier is drawn in the accent color.
+function tierGlyph(slide, active) {
+  const x = 12.0, y = 0.44, h = 0.1, gap = 0.06;
+  const widths = [0.36, 0.54, 0.73];
+  widths.forEach((w, i) => {
+    const on = active === "all" || active === i + 1;
+    rect(slide, { x, y: y + i * (h + gap), w, h, fill: { color: on ? COL.accent : COL.stone }, objectName: `Tier glyph ${i + 1}` });
+  });
+}
+
+function addContent(eyebrow, title, opts = {}) {
+  const s = pres.addSlide({ masterName: "Content", sectionTitle: opts.section });
+  s.addText(eyebrow, { placeholder: "eyebrow" });
+  s.addText(title, { placeholder: "title" });
+  if (opts.tier) tierGlyph(s, opts.tier);
+  return s;
+}
+
+// ================================================================ build
+(async () => {
+  const ICON = {
+    users: await icon(Fi.FiUsers, HEX.terracotta),
+    user: await icon(Fi.FiUser, HEX.terracotta),
+    map: await icon(Fi.FiCompass, HEX.terracotta),
+    cycle: await icon(Fi.FiRefreshCw, HEX.terracotta),
+    target: await icon(Fi.FiTarget, HEX.blue),
+    heart: await icon(Fi.FiHeart, HEX.blue),
+    trend: await icon(Fi.FiTrendingUp, HEX.blue),
+    star: await icon(Fi.FiStar, HEX.blue),
+    award: await icon(Fi.FiAward, HEX.blue),
+    check: await icon(Fi.FiCheckSquare, HEX.blue),
+    arrowR: await icon(Fi.FiArrowRight, HEX.terracotta),
+    arrowRMist: await icon(Fi.FiArrowRight, HEX.mist),
+  };
+
+  // ============================================================ 1. Title
+  pres.addSection({ title: "Proposition" });
+  {
+    const s = pres.addSlide({ masterName: "Dark Title", sectionTitle: "Proposition" });
+    s.addImage({ path: path.join(ASSETS, "photo-tower.jpg"), x: 8.1, y: 0, w: 5.233, h: 7.5, sizing: { type: "cover", w: 5.233, h: 7.5 }, altText: "Architectural study: a tower of stacked, offset floor plates with vertical fins, seen from below", objectName: "Cover image" });
+    text(s, "EXECUTIVE LEADERSHIP DEVELOPMENT PROGRAM", { x: 0.7, y: 0.7, w: 7, h: 0.3, fontSize: 10, bold: true, charSpacing: 2, color: COL.stone });
+    text(s, "Building the Next Generation of Leaders", { x: 0.7, y: 1.55, w: 6.9, h: 1.7, fontSize: 40, color: COL.white, lineSpacingMultiple: 0.95, valign: "bottom" });
+    text(s, "A Comprehensive Executive Coaching and Leadership Development Program for a 200-Person Architecture Firm", { x: 0.7, y: 3.45, w: 6.6, h: 0.8, fontSize: 16, color: COL.stone });
+    text(s, "The firm’s next chapter will be led by people who can hold four things in balance — and that capability can be deliberately built.", { x: 0.7, y: 4.55, w: 6.6, h: 0.7, fontSize: 14, italic: true, color: COL.white });
+    const four = ["Design excellence", "Business performance", "Client relationships", "People leadership"];
+    four.forEach((t, i) => {
+      const x = 0.7 + i * 1.68;
+      rect(s, { x, y: 5.5, w: 1.52, h: 0.05, fill: { color: i === 1 ? COL.accent : COL.mist }, objectName: `Balance mark ${i + 1}` });
+      text(s, t, { x, y: 5.65, w: 1.52, h: 0.5, fontSize: 12, bold: true, color: COL.white });
+    });
+    text(s, "Prepared for the CEO, Managing Principals and Executive Leadership Team  ·  Discussion document  ·  December 2026", { x: 0.7, y: 6.8, w: 7.2, h: 0.3, fontSize: 9, color: COL.mist });
+    s.addNotes(
+`PURPOSE (about 2 minutes)
+
+Open with the proposition, not the program. This is a proposal to build an organizational capability, not to buy a training course.
+
+Talking points:
+• Every leader in this room got here because they were exceptional at something — design, delivery, client work. The next generation will need all of that, plus the ability to run a business and lead people.
+• The four words on the slide are the balance we are asking leaders to hold: design excellence, business performance, client relationships and people leadership. Most firms develop the first one deliberately and leave the other three to chance.
+• What follows is a proposal for a 12-month, three-tier program that develops that balance at every level of the firm — with particular emphasis on the people who will become our next principals.
+
+How to frame the discussion: "I'd like us to leave today with a decision on sponsorship and a mandate to prepare the launch. Everything in this deck is a proposal for us to shape together; the figures are planning estimates, not quotes."
+
+Note on imagery: the architectural images in this deck are abstract studies created for this presentation. Consider replacing them with photography of the firm's own projects before presenting.`);
+  }
+
+  // ============================================================ 2. Why
+  pres.addSection({ title: "The case for action" });
+  {
+    const s = addContent("01  ·  THE CASE FOR ACTION", "As the firm grows, leadership capacity — not design talent — becomes the constraint on performance", { section: "The case for action" });
+    const items = [
+      ["Practice maturity", "From founder-led instinct to shared systems, roles and accountability"],
+      ["Principal succession", "Preparing the next generation to lead, own and govern the firm"],
+      ["Technical to business leadership", "Equipping strong architects to lead clients, finances and teams"],
+      ["Profitability and accountability", "Turning delivery discipline into predictable project margins"],
+      ["Talent retention", "Giving high-potential professionals a visible path to grow here"],
+      ["Firm-wide alignment", "Connecting studios and disciplines to one firm strategy"],
+    ];
+    text(s, "SIX PRESSURES FACING A GROWING PRACTICE", { x: MX, y: 2.0, w: 6, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    items.forEach(([h, d], i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = MX + col * 3.1, y = 2.45 + row * 1.45;
+      text(s, String(i + 1).padStart(2, "0"), { x, y, w: 0.5, h: 0.35, fontSize: 18, color: COL.accent });
+      text(s, h, { x: x + 0.55, y: y + 0.02, w: 2.35, h: 0.6, fontSize: 13, bold: true });
+      text(s, d, { x: x + 0.55, y: y + 0.66, w: 2.35, h: 0.7, fontSize: 11, color: COL.slate });
+    });
+
+    // Right: the leadership transition as three rising steps
+    rect(s, { x: 7.0, y: 1.95, w: 5.73, h: 4.85, fill: { color: COL.white }, objectName: "Transition panel" });
+    text(s, "THE LEADERSHIP TRANSITION", { x: 7.3, y: 2.15, w: 5, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    const steps = [
+      { t: "Project leadership", f: "Scope: one project and its team", m: "Success: on time, on budget, design quality", hgt: 1.75, fill: COL.stone, fc: COL.ink },
+      { t: "Studio leadership", f: "Scope: a portfolio, a studio, its people", m: "Success: studio growth, margin, talent", hgt: 2.75, fill: COL.blue, fc: COL.white },
+      { t: "Enterprise leadership", f: "Scope: the whole firm", m: "Success: firm performance, culture, continuity", hgt: 3.75, fill: COL.ink, fc: COL.white },
+    ];
+    const baseY = 6.55, sw = 1.67, sg = 0.08;
+    steps.forEach((st, i) => {
+      const x = 7.3 + i * (sw + sg), y = baseY - st.hgt;
+      rect(s, { x, y, w: sw, h: st.hgt, fill: { color: st.fill }, objectName: `Step ${i + 1}` });
+      text(s, st.t, { x: x + 0.12, y: y + 0.12, w: sw - 0.24, h: 0.5, fontSize: 12, bold: true, color: st.fc });
+      text(s, st.f, { x: x + 0.12, y: y + 0.65, w: sw - 0.24, h: 0.5, fontSize: 10, color: st.fc });
+      text(s, st.m, { x: x + 0.12, y: y + 1.12, w: sw - 0.24, h: 0.55, fontSize: 10, color: st.fc });
+    });
+    s.addShape(pres.shapes.LINE, { x: 7.3, y: 2.62, w: 1.95, h: 0, line: { color: HEX.terracotta, width: 1.25, endArrowType: "triangle" }, objectName: "Scope arrow" });
+    text(s, "Scope of accountability widens; the skills that earned promotion are no longer enough", { x: 7.3, y: 2.72, w: 3.35, h: 0.55, fontSize: 10, italic: true, color: COL.accent });
+    s.addNotes(
+`WHY THIS MATTERS (about 3 minutes)
+
+Headline message: as a firm grows, the constraint shifts. Design talent is necessary but no longer sufficient; the limit on performance becomes how many people can lead projects, studios and the enterprise well.
+
+Walk the six pressures briefly — invite leaders to say which they feel most:
+1. Practice maturity — moving from decisions made by a few founders or senior principals to shared systems, roles and accountability.
+2. Principal succession — who will lead, own and govern the firm in ten years?
+3. Technical to business leadership — our best architects are promoted for technical excellence, then asked to manage clients, money and people.
+4. Profitability and accountability — consistent project leadership is how delivery discipline turns into predictable margins.
+5. Talent retention — high-potential people stay where they can see a path.
+6. Firm-wide alignment — studios and disciplines pulling in one direction.
+
+The visual on the right: each step up widens the scope of accountability and changes what success means. The point is that each transition requires new skills — and today most people make those transitions without structured support.
+
+Important: these are common pressures in growing A/E practices, offered as a framework for discussion. Ask the room to validate which apply most strongly here; the needs assessment in Q1 will confirm them with the firm's own data.`);
+  }
+
+  // ============================================================ 3. Three-tier model
+  pres.addSection({ title: "The framework" });
+  {
+    const s = addContent("02  ·  THE PROPOSED FRAMEWORK", "One integrated leadership pipeline in three tiers — not three separate training programs", { section: "The framework", tier: "all" });
+    const tiers = [
+      { n: "TIER 1", name: "Senior Executive Leadership", p: "6–8 participants", roles: "CEO, COO, managing principals, senior principals", focus: "Lead the enterprise", w: 4.3, fill: COL.ink, fc: COL.white },
+      { n: "TIER 2", name: "Emerging Principals and Business Leaders", p: "12–15 participants", roles: "Associates, senior associates, studio directors, future principals", focus: "Build the future principal group", w: 5.9, fill: COL.accent, fc: COL.white },
+      { n: "TIER 3", name: "Project and People Leaders", p: "20–30 participants", roles: "Project managers, project architects, team leaders, emerging managers", focus: "Lead projects and people", w: 7.5, fill: COL.stone, fc: COL.ink },
+    ];
+    const x0 = 1.25, y0 = 2.0, bh = 1.22, gap = 0.14;
+    tiers.forEach((t, i) => {
+      const y = y0 + i * (bh + gap);
+      rect(s, { x: x0, y, w: t.w, h: bh, fill: { color: t.fill }, objectName: `${t.n} band` });
+      text(s, t.n, { x: x0 + 0.22, y: y + 0.18, w: 1.2, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: t.fc });
+      text(s, t.name, { x: x0 + 0.22, y: y + 0.45, w: t.w - 2.2, h: 0.65, fontSize: 15, bold: true, color: t.fc });
+      text(s, t.p, { x: x0 + t.w - 1.95, y: y + 0.18, w: 1.75, h: 0.3, fontSize: 12, bold: true, color: t.fc, align: "right" });
+      text(s, t.focus, { x: x0 + t.w - 1.95, y: y + 0.5, w: 1.75, h: 0.55, fontSize: 10, color: t.fc, align: "right" });
+      // leader line from band to the roles column
+      if (x0 + t.w < 9.05) s.addShape(pres.shapes.LINE, { x: x0 + t.w + 0.12, y: y + bh / 2, w: 9.0 - (x0 + t.w + 0.12), h: 0, line: { color: HEX.mist, width: 0.75, dashType: "sysDot" }, objectName: `${t.n} leader` });
+      text(s, t.roles, { x: 9.2, y: y + 0.2, w: 3.5, h: 0.85, fontSize: 12, color: COL.slate, valign: "middle" });
+    });
+    // progression arrow on the left
+    s.addShape(pres.shapes.LINE, { x: 0.8, y: y0, w: 0, h: 3 * bh + 2 * gap, line: { color: HEX.terracotta, width: 1.5, beginArrowType: "triangle" }, objectName: "Progression arrow" });
+    text(s, "Progression", { x: 0.18, y: 4.45, w: 0.4, h: 1.5, fontSize: 9, bold: true, color: COL.accent, vert: "vert270", align: "center", valign: "middle" });
+
+    rect(s, { x: MX, y: 6.15, w: CW, h: 0.7, fill: { color: COL.white }, objectName: "Pipeline note" });
+    text(s, [
+      { text: "38–53 participants in total", options: { bold: true, color: COL.ink } },
+      { text: " — roughly one in five to one in four of a 200-person firm.   Each tier prepares participants for the next, and each tier’s leaders mentor the tier below.", options: { color: COL.slate } },
+    ], { x: MX + 0.25, y: 6.15, w: CW - 0.5, h: 0.7, fontSize: 12, valign: "middle" });
+    s.addNotes(
+`THE THREE-TIER MODEL (about 2.5 minutes)
+
+Headline: this is one pipeline, not three courses.
+
+Walk the tiers top to bottom:
+• Tier 1 — Senior Executive Leadership, 6–8 people: CEO, COO, managing principals, senior principals. Their job in the program is to lead the enterprise — and to model what they ask of others.
+• Tier 2 — Emerging Principals and Business Leaders, 12–15 people: associates, senior associates, studio directors, future principals. This is the centerpiece (highlighted in terracotta) because it is where the firm's future ownership and leadership come from.
+• Tier 3 — Project and People Leaders, 20–30 people: project managers, project architects, team leaders, emerging managers. This is where most clients and most employees experience leadership day to day.
+
+Why "pipeline": the stepped shape is deliberate. Each tier prepares people for the next, and leaders in each tier mentor the tier below. Participants should be able to see where they could go next.
+
+Scale check: 38–53 participants is roughly 19–27% of a 200-person firm (simple arithmetic from the proposed cohort sizes). Cohort sizes are proposals and can be adjusted once participants are identified.`);
+  }
+
+  // ============================================================ 4. Tier 1
+  {
+    const s = addContent("03  ·  TIER 1 — SENIOR EXECUTIVE LEADERSHIP", "Tier 1 moves senior leaders from managing studios and projects to leading the enterprise", { section: "The framework", tier: 1 });
+    // Left: audience and shifts
+    rect(s, { x: MX, y: 1.95, w: 3.7, h: 4.85, fill: { color: COL.ink }, objectName: "Tier 1 audience panel" });
+    text(s, "6–8", { x: MX + 0.3, y: 2.15, w: 3.1, h: 0.75, fontSize: 40, color: COL.white });
+    text(s, "CEO, COO, managing principals and senior principals", { x: MX + 0.3, y: 2.95, w: 3.1, h: 0.55, fontSize: 12, color: COL.stone });
+    text(s, "THE SHIFT", { x: MX + 0.3, y: 3.75, w: 3.1, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.stone });
+    const shifts = [["Studio performance", "Firm performance"], ["Project decisions", "Portfolio and investment decisions"], ["Leading my team", "Building the leadership team"]];
+    shifts.forEach(([a, b], i) => {
+      const y = 4.1 + i * 0.85;
+      text(s, a, { x: MX + 0.3, y, w: 3.1, h: 0.3, fontSize: 11, color: COL.mist });
+      s.addImage({ data: ICON.arrowR, x: MX + 0.3, y: y + 0.33, w: 0.2, h: 0.2, altText: "becomes" });
+      text(s, b, { x: MX + 0.6, y: y + 0.3, w: 2.8, h: 0.3, fontSize: 12, bold: true, color: COL.white });
+    });
+
+    // Right: 8 curriculum tiles (4 x 2)
+    const cur = [
+      ["Enterprise leadership and strategic vision", "Set direction beyond any one studio"],
+      ["Financial and business performance", "Read and steer the firm’s economics"],
+      ["Executive team effectiveness", "Operate as one team, not a federation"],
+      ["Organizational design and accountability", "Clarify roles and decision rights"],
+      ["Talent, culture and retention", "Shape a culture people choose to stay in"],
+      ["Client and market strategy", "Choose markets and key clients deliberately"],
+      ["Change leadership", "Lead the firm through its own transition"],
+      ["Governance and succession planning", "Secure continuity of leadership and ownership"],
+    ];
+    const gx = 4.65, gw = W - MX - gx, tw = (gw - 3 * 0.15) / 4, th = 1.62;
+    text(s, "CURRICULUM", { x: gx, y: 1.95, w: 4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    cur.forEach(([h, d], i) => {
+      const x = gx + (i % 4) * (tw + 0.15), y = 2.3 + Math.floor(i / 4) * (th + 0.15);
+      rect(s, { x, y, w: tw, h: th, fill: { color: COL.white }, objectName: `T1 module ${i + 1}` });
+      text(s, String(i + 1).padStart(2, "0"), { x: x + 0.15, y: y + 0.12, w: 0.5, h: 0.25, fontSize: 11, bold: true, color: COL.accent });
+      text(s, h, { x: x + 0.15, y: y + 0.4, w: tw - 0.3, h: 0.7, fontSize: 12, bold: true });
+      text(s, d, { x: x + 0.15, y: y + 1.12, w: tw - 0.3, h: 0.45, fontSize: 10, color: COL.slate });
+    });
+    // Delivery format
+    const fy = 5.88;
+    text(s, "DELIVERY FORMAT", { x: gx, y: fy - 0.05, w: 4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    const fmt = [[ICON.users, "Monthly executive workshops"], [ICON.user, "Individual executive coaching"], [ICON.map, "Strategic retreats"], [ICON.cycle, "360-degree assessments"]];
+    fmt.forEach(([ic, t], i) => {
+      const x = gx + i * (tw + 0.15);
+      s.addImage({ data: ic, x, y: fy + 0.32, w: 0.32, h: 0.32, altText: t });
+      text(s, t, { x: x + 0.45, y: fy + 0.25, w: tw - 0.5, h: 0.5, fontSize: 11, bold: true, valign: "middle" });
+    });
+    s.addNotes(
+`TIER 1 — SENIOR EXECUTIVE LEADERSHIP (about 2.5 minutes)
+
+Headline: the hardest leadership transition in a growing firm is the one at the top — from running the studio or project you came from to leading the whole enterprise.
+
+Left panel — the shift:
+• From studio performance to firm performance.
+• From project decisions to portfolio and investment decisions.
+• From leading my team to building the leadership team.
+
+Curriculum (eight areas): enterprise leadership and strategic vision; financial and business performance; executive team effectiveness; organizational design and accountability; talent, culture and retention; client and market strategy; change leadership; governance and succession planning.
+
+Delivery format (proposed): monthly executive workshops; individual executive coaching; strategic retreats; 360-degree assessments at the start and end of the year.
+
+Point to make: Tier 1 is not remedial. Its purpose is to align the executive team on direction and to make the senior group visibly own the program — the rest of the firm will take its cue from whether Tier 1 is fully engaged.
+
+Question for the room: which of these eight areas would you want to prioritize in the first quarter?`);
+  }
+
+  // ============================================================ 5. Tier 2 (centerpiece)
+  {
+    const s = addContent("04  ·  TIER 2 — EMERGING PRINCIPALS AND BUSINESS LEADERS  ·  PROGRAM CENTERPIECE", "Tier 2 is the centerpiece: it builds the firm’s future principals and ownership pipeline", { section: "The framework", tier: 2 });
+    // Top band: audience + why it matters most
+    text(s, "12–15", { x: MX, y: 1.95, w: 2.4, h: 0.85, fontSize: 44, color: COL.accent });
+    text(s, "high-potential leaders: associates, senior associates, studio directors and future principals", { x: MX, y: 2.8, w: 3.0, h: 0.75, fontSize: 12, color: COL.slate });
+    const why = [
+      ["Succession", "Principal succession is a question of firm continuity, not only of individual careers"],
+      ["Ownership", "An orderly ownership transition depends on successors who are ready to lead and invest"],
+      ["Clients", "Key client relationships need to be shared with the next generation before they are handed over"],
+    ];
+    text(s, "WHY TIER 2 MATTERS MOST", { x: 4.2, y: 1.95, w: 5, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    why.forEach(([h, d], i) => {
+      const x = 4.2 + i * 2.88;
+      text(s, h, { x, y: 2.3, w: 2.7, h: 0.3, fontSize: 13, bold: true, color: COL.accent });
+      text(s, d, { x, y: 2.62, w: 2.7, h: 0.85, fontSize: 11, color: COL.slate });
+    });
+
+    // Journey: three phases + capstone
+    const phases = [
+      { k: "PHASE A", t: "From expert to business leader", m: ["Transitioning from technical expert to business leader", "Business of architecture", "Financial and project profitability management"] },
+      { k: "PHASE B", t: "Leading growth and people", m: ["Business development and client relationships", "Leading people and developing teams", "Strategic thinking and market positioning"] },
+      { k: "PHASE C", t: "Ready for principal", m: ["Accountability and performance management", "Principal readiness, ownership and governance"] },
+    ];
+    const jy = 3.75, jh = 3.05, cw = (CW - 3 * 0.25) / 4;
+    phases.forEach((p, i) => {
+      const x = MX + i * (cw + 0.25);
+      rect(s, { x, y: jy, w: cw, h: jh, fill: { color: COL.white }, objectName: `T2 ${p.k}` });
+      text(s, p.k, { x: x + 0.2, y: jy + 0.18, w: cw - 0.4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.accent });
+      text(s, p.t, { x: x + 0.2, y: jy + 0.45, w: cw - 0.4, h: 0.6, fontSize: 14, bold: true });
+      p.m.forEach((m, j) => {
+        const my = jy + 1.15 + j * 0.62;
+        rect(s, { x: x + 0.2, y: my + 0.08, w: 0.08, h: 0.08, fill: { color: COL.accent }, objectName: "Module marker" });
+        text(s, m, { x: x + 0.4, y: my, w: cw - 0.6, h: 0.55, fontSize: 11, color: COL.ink });
+      });
+      s.addImage({ data: ICON.arrowR, x: x + cw + 0.03, y: jy + jh / 2 - 0.1, w: 0.19, h: 0.19, altText: "next phase" });
+    });
+    const cx = MX + 3 * (cw + 0.25);
+    rect(s, { x: cx, y: jy, w: cw, h: jh, fill: { color: COL.accent }, objectName: "T2 capstone" });
+    text(s, "CAPSTONE", { x: cx + 0.2, y: jy + 0.18, w: cw - 0.4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.white });
+    text(s, "A real business initiative, presented to the executive team", { x: cx + 0.2, y: jy + 0.45, w: cw - 0.4, h: 0.9, fontSize: 14, bold: true, color: COL.white });
+    text(s, "Teams develop an initiative that matters to the firm — a market, service, or operational improvement — and present the business case to the executive leadership team in Q4.", { x: cx + 0.2, y: jy + 1.4, w: cw - 0.4, h: 1.5, fontSize: 11, color: COL.white });
+    s.addNotes(
+`TIER 2 — THE CENTERPIECE (about 3.5 minutes — spend the most time here)
+
+Headline: if the firm funds only one part of this program, it should be this one. Tier 2 is the firm's future principal and ownership pipeline.
+
+Audience: 12–15 high-potential leaders — associates, senior associates, studio directors, future principals.
+
+Why it matters most:
+• Succession — principal succession is a firm-continuity question, not just a career question.
+• Ownership — an orderly ownership transition needs successors who are ready to lead and to invest.
+• Clients — key relationships have to be shared with the next generation well before they are handed over.
+
+The journey (proposed sequence):
+• Phase A — From expert to business leader: the transition itself, the business of architecture, financial and project profitability management.
+• Phase B — Leading growth and people: business development and client relationships, leading and developing teams, strategic thinking and market positioning.
+• Phase C — Ready for principal: accountability and performance management; principal readiness, ownership and governance.
+• Capstone — teams develop a real business initiative and present it to the executive leadership team. This gives Tier 1 direct visibility of the pipeline and gives participants a real stage.
+
+Point to make: the capstone is also an assessment tool. It shows the executive team, in a practical setting, who is ready for greater responsibility.
+
+Ask: are we willing to commit executive time to sponsor capstone teams and attend the Q4 presentations?`);
+  }
+
+  // ============================================================ 6. Tier 3
+  {
+    const s = addContent("05  ·  TIER 3 — PROJECT AND PEOPLE LEADERS", "Tier 3 builds the everyday leadership that clients and employees experience on every project", { section: "The framework", tier: 3 });
+    rect(s, { x: MX, y: 1.95, w: 3.3, h: 4.85, fill: { color: COL.graphite }, objectName: "Tier 3 audience panel" });
+    text(s, "20–30", { x: MX + 0.3, y: 2.15, w: 2.8, h: 0.75, fontSize: 40, color: COL.white });
+    text(s, "project managers, project architects, team leaders and emerging managers", { x: MX + 0.3, y: 2.95, w: 2.7, h: 0.75, fontSize: 12, color: COL.stone });
+    text(s, "PROPOSED FORMAT", { x: MX + 0.3, y: 4.0, w: 2.7, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.stone });
+    text(s, [
+      { text: "Practical cohort workshops", options: { bullet: { indent: 12 }, breakLine: true } },
+      { text: "Tools applied on live projects", options: { bullet: { indent: 12 }, breakLine: true } },
+      { text: "Peer learning circles", options: { bullet: { indent: 12 }, breakLine: true } },
+      { text: "Mentoring from Tier 2 leaders", options: { bullet: { indent: 12 } } },
+    ], { x: MX + 0.3, y: 4.35, w: 2.8, h: 1.6, fontSize: 12, color: COL.white, paraSpaceAfter: 6 });
+
+    const clusters = [
+      { t: "Leading the transition", m: ["Transitioning from designer to manager", "Resource and time management"], out: "Confident new managers" },
+      { t: "Leading people", m: ["Communication and feedback", "Managing and motivating teams", "Coaching and employee development", "Conflict resolution"], out: "Employee engagement" },
+      { t: "Leading projects and clients", m: ["Project financial management", "Project delivery and risk management", "Client relationship management"], out: "Delivery and client satisfaction" },
+    ];
+    const gx = 4.2, gw = W - MX - gx, ccw = (gw - 2 * 0.2) / 3;
+    clusters.forEach((c, i) => {
+      const x = gx + i * (ccw + 0.2);
+      rect(s, { x, y: 1.95, w: ccw, h: 3.75, fill: { color: COL.white }, objectName: `T3 cluster ${i + 1}` });
+      text(s, c.t, { x: x + 0.2, y: 2.12, w: ccw - 0.4, h: 0.6, fontSize: 14, bold: true });
+      c.m.forEach((m, j) => {
+        const my = 2.85 + j * 0.68;
+        rect(s, { x: x + 0.2, y: my + 0.08, w: 0.08, h: 0.08, fill: { color: COL.blue }, objectName: "Module marker" });
+        text(s, m, { x: x + 0.4, y: my, w: ccw - 0.6, h: 0.6, fontSize: 12 });
+      });
+      // outcome
+      s.addImage({ data: ICON.arrowR, x: x + 0.2, y: 6.07, w: 0.2, h: 0.2, altText: "leads to" });
+      text(s, c.out, { x: x + 0.5, y: 5.95, w: ccw - 0.6, h: 0.45, fontSize: 12, bold: true, color: COL.blue, valign: "middle" });
+    });
+    text(s, "WHERE IT SHOWS UP", { x: gx, y: 5.82, w: 3, h: 0.2, fontSize: 9, bold: true, charSpacing: 1.5, color: COL.slate });
+    text(s, "Practical skills, applied on live projects the following week — not theory.", { x: gx, y: 6.5, w: gw, h: 0.3, fontSize: 11, italic: true, color: COL.slate });
+    s.addNotes(
+`TIER 3 — PROJECT AND PEOPLE LEADERS (about 2.5 minutes)
+
+Headline: Tier 3 is where most clients and most employees actually experience the firm's leadership — on the project, every week.
+
+Audience: 20–30 project managers, project architects, team leaders and emerging managers.
+
+Curriculum, grouped into three clusters:
+• Leading the transition — moving from designer to manager; resource and time management.
+• Leading people — communication and feedback; managing and motivating teams; coaching and employee development; conflict resolution.
+• Leading projects and clients — project financial management; project delivery and risk management; client relationship management.
+
+Where it shows up: confident new managers, employee engagement, and project delivery and client satisfaction. These are the outcomes we propose to track (see the measures slide).
+
+Proposed format: practical cohort workshops, tools applied on live projects, peer learning circles, and mentoring from Tier 2 leaders — which also develops the Tier 2 mentors.
+
+Point to make: this tier is deliberately practical. The test is whether a project manager uses a tool on a live project the following week.`);
+  }
+
+  // ============================================================ 7. How the tiers connect
+  pres.addSection({ title: "Making it work" });
+  {
+    const s = addContent("06  ·  HOW THE TIERS WORK TOGETHER", "The tiers work as one system: direction flows down, talent and insight flow up", { section: "Making it work", tier: "all" });
+    const rows = [
+      { k: "TIER 1", v: "Sets direction", d: "Strategy, culture and standards for the whole firm", fill: COL.ink, fc: COL.white },
+      { k: "TIER 2", v: "Translates strategy into performance", d: "Business results today and firm leadership tomorrow", fill: COL.accent, fc: COL.white },
+      { k: "TIER 3", v: "Executes through projects and people", d: "Delivery, teams and client experience", fill: COL.stone, fc: COL.ink },
+    ];
+    const dx = 1.45, dw = 5.15, ry = 2.05, rh = 1.3, rg = 0.25;
+    rows.forEach((r, i) => {
+      const y = ry + i * (rh + rg);
+      rect(s, { x: dx, y, w: dw, h: rh, fill: { color: r.fill }, objectName: `${r.k} role` });
+      text(s, r.k, { x: dx + 0.25, y: y + 0.18, w: 1.2, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: r.fc });
+      text(s, r.v, { x: dx + 0.25, y: y + 0.45, w: dw - 0.5, h: 0.35, fontSize: 15, bold: true, color: r.fc });
+      text(s, r.d, { x: dx + 0.25, y: y + 0.85, w: dw - 0.5, h: 0.3, fontSize: 11, color: r.fc });
+    });
+    const top = ry, bot = ry + 3 * rh + 2 * rg;
+    // down arrow (left) and up arrow (right)
+    s.addShape(pres.shapes.LINE, { x: 1.0, y: top, w: 0, h: bot - top, line: { color: HEX.charcoal, width: 1.5, endArrowType: "triangle" }, objectName: "Direction arrow" });
+    text(s, "Direction and culture", { x: 0.55, y: top, w: 0.35, h: bot - top, fontSize: 10, bold: true, color: COL.ink, vert: "vert270", align: "center", valign: "middle" });
+    s.addShape(pres.shapes.LINE, { x: 7.05, y: top, w: 0, h: bot - top, line: { color: HEX.terracotta, width: 1.5, beginArrowType: "triangle" }, objectName: "Readiness arrow" });
+    text(s, "Readiness, insight and feedback", { x: 7.15, y: top, w: 0.35, h: bot - top, fontSize: 10, bold: true, color: COL.accent, vert: "vert270", align: "center", valign: "middle" });
+
+    const mech = [
+      ["Cross-tier mentoring", "Tier 1 mentors Tier 2; Tier 2 mentors Tier 3", "1 → 2 → 3"],
+      ["Executive presentations", "Tier 2 capstones presented to the executive team", "2 → 1"],
+      ["Shared strategic initiatives", "Mixed-tier teams work on real firm priorities", "1 · 2 · 3"],
+      ["Knowledge transfer", "Client, technical and business know-how passed to the next generation", "1 → 2 → 3"],
+    ];
+    const mx = 7.85, mw = W - MX - mx, mh = 1.04;
+    text(s, "INTEGRATION MECHANISMS", { x: mx, y: 1.95, w: 4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    mech.forEach(([h, d, tag], i) => {
+      const y = 2.3 + i * (mh + 0.12);
+      rect(s, { x: mx, y, w: mw, h: mh, fill: { color: COL.white }, objectName: `Mechanism ${i + 1}` });
+      text(s, h, { x: mx + 0.2, y: y + 0.14, w: mw - 1.7, h: 0.3, fontSize: 13, bold: true });
+      text(s, d, { x: mx + 0.2, y: y + 0.48, w: mw - 0.4, h: 0.5, fontSize: 11, color: COL.slate });
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: mx + mw - 1.35, y: y + 0.14, w: 1.17, h: 0.3, rectRadius: 0.15, fill: { color: COL.sand }, line: { type: "none" }, objectName: "Tier tag" });
+      text(s, "Tiers " + tag, { x: mx + mw - 1.35, y: y + 0.14, w: 1.17, h: 0.3, fontSize: 9, bold: true, color: COL.accent, align: "center", valign: "middle" });
+    });
+    s.addNotes(
+`HOW THE TIERS WORK TOGETHER (about 2.5 minutes)
+
+Headline: the value of the program comes from the connections between tiers, not from any single tier on its own.
+
+Read the diagram:
+• Tier 1 sets direction — strategy, culture and standards.
+• Tier 2 translates strategy into business performance and becomes the firm's future leadership.
+• Tier 3 executes through effective project and people management.
+• Direction and culture flow down; readiness, insight and feedback flow up.
+
+Four integration mechanisms (proposed):
+1. Cross-tier mentoring — Tier 1 mentors Tier 2; Tier 2 mentors Tier 3. Mentoring is also how Tier 2 participants practice leadership.
+2. Executive presentations — Tier 2 capstones are presented to the executive team.
+3. Shared strategic initiatives — mixed-tier teams work on real firm priorities, so the program produces useful work, not only learning.
+4. Knowledge transfer — client, technical and business know-how is deliberately passed to the next generation.
+
+Point to make: this is what distinguishes a capability-building initiative from a training catalog. Without these connections, you have three separate courses.`);
+  }
+
+  // ============================================================ 8. Roadmap
+  {
+    const s = addContent("07  ·  IMPLEMENTATION ROADMAP", "A 12-month roadmap: assess and align, build business capability, deepen leadership, then prove readiness", { section: "Making it work" });
+    const lx = MX, lw = 1.75, gx = MX + lw + 0.15, gw = W - MX - gx, qw = (gw - 3 * 0.1) / 4;
+    const qx = (i) => gx + i * (qw + 0.1);
+    const Q = [
+      ["Q1", "Assess and launch"],
+      ["Q2", "Build business capability"],
+      ["Q3", "Lead people and culture"],
+      ["Q4", "Succeed and evaluate"],
+    ];
+    Q.forEach(([q, t], i) => {
+      rect(s, { x: qx(i), y: 1.95, w: qw, h: 0.5, fill: { color: i === 3 ? COL.accent : COL.ink }, objectName: `${q} header` });
+      text(s, [{ text: q + "  ", options: { bold: true } }, { text: t }], { x: qx(i) + 0.15, y: 1.95, w: qw - 0.3, h: 0.5, fontSize: 12, color: COL.white, valign: "middle" });
+    });
+    const rowLabel = (t, y, h) => text(s, t, { x: lx, y, w: lw, h, fontSize: 10, bold: true, charSpacing: 1, color: COL.slate, valign: "middle" });
+
+    // Row: curriculum focus
+    const focus = [
+      "Leadership assessment · Program launch · Strategic alignment · Initial curriculum",
+      "Financial management · Business development · Communication · Project leadership",
+      "People leadership · Culture · Organizational effectiveness · Strategic thinking",
+      "Governance · Succession planning · Capstone presentations · Final assessments and evaluation",
+    ];
+    const fy = 2.55, fh = 1.0;
+    rowLabel("CURRICULUM FOCUS", fy, fh);
+    focus.forEach((f, i) => {
+      rect(s, { x: qx(i), y: fy, w: qw, h: fh, fill: { color: COL.white }, objectName: "Focus cell" });
+      text(s, f, { x: qx(i) + 0.15, y: fy + 0.08, w: qw - 0.3, h: fh - 0.16, fontSize: 11, valign: "middle" });
+    });
+
+    // Row: participation and coaching cadence (Gantt bars)
+    const py = 3.7;
+    rowLabel("PARTICIPANTS AND COACHING CADENCE", py, 1.3);
+    const bars = [
+      { t: "Tier 1 · monthly executive workshop + individual coaching", fill: COL.ink, fc: COL.white },
+      { t: "Tier 2 · monthly module + group coaching", fill: COL.accent, fc: COL.white, cap: true },
+      { t: "Tier 3 · workshops every other month + peer learning circles", fill: COL.stone, fc: COL.ink },
+    ];
+    bars.forEach((b, i) => {
+      const y = py + 0.05 + i * 0.43;
+      rect(s, { x: gx, y, w: gw, h: 0.34, fill: { color: b.fill }, objectName: `Tier ${i + 1} bar` });
+      text(s, b.t, { x: gx + 0.15, y, w: gw * 0.62, h: 0.34, fontSize: 10, bold: true, color: b.fc, valign: "middle" });
+      if (b.cap) {
+        rect(s, { x: qx(2) + qw * 0.25, y: y + 0.05, w: qx(3) + qw - (qx(2) + qw * 0.25) - 0.05, h: 0.24, fill: { color: COL.white }, objectName: "Capstone segment" });
+        text(s, "Capstone projects  →  presented in Q4", { x: qx(2) + qw * 0.25 + 0.1, y: y + 0.05, w: 3.5, h: 0.24, fontSize: 9, bold: true, color: COL.accent, valign: "middle" });
+      }
+    });
+
+    // Row: milestones
+    const my = 5.15, mh = 0.72;
+    rowLabel("MILESTONES", my, mh);
+    s.addShape(pres.shapes.LINE, { x: gx, y: my + 0.2, w: gw, h: 0, line: { color: HEX.mist, width: 0.75 }, objectName: "Milestone axis" });
+    const ms = [
+      [0.04, "Kick-off and baseline 360s"], [0.72, "Executive retreat: strategic alignment"],
+      [1.7, "Mid-point review with executive team"], [2.5, "Executive retreat: culture and talent"],
+      [3.35, "Capstones, final 360s, program evaluation"],
+    ];
+    ms.forEach(([q, t]) => {
+      const x = gx + (q / 4) * gw * 1.0;
+      s.addShape(pres.shapes.DIAMOND, { x: x, y: my + 0.1, w: 0.2, h: 0.2, fill: { color: COL.accent }, line: { type: "none" }, objectName: "Milestone" });
+      text(s, t, { x: x - 0.02, y: my + 0.33, w: 1.4, h: 0.42, fontSize: 9, color: COL.ink });
+    });
+
+    // Row: deliverables
+    const dy = 5.98, dh = 0.85;
+    rowLabel("MAJOR DELIVERABLES", dy, dh);
+    const del = [
+      "Leadership needs assessment · Individual development plans",
+      "Mid-point progress report · Capstone teams and briefs agreed",
+      "Culture and talent priorities · Capstone business cases drafted",
+      "Succession-readiness view · Program results and Year-2 recommendation",
+    ];
+    del.forEach((d, i) => {
+      rect(s, { x: qx(i), y: dy, w: qw, h: dh, fill: { color: COL.sand }, objectName: "Deliverable cell" });
+      text(s, d, { x: qx(i) + 0.15, y: dy + 0.06, w: qw - 0.3, h: dh - 0.12, fontSize: 10, valign: "middle" });
+    });
+    s.addNotes(
+`IMPLEMENTATION ROADMAP (about 3 minutes)
+
+Headline: a single 12-month arc — assess and align, build business capability, deepen leadership, then prove readiness.
+
+By quarter:
+• Q1 — Assess and launch: leadership assessment, program launch, strategic alignment, initial curriculum. Baseline 360s and the needs assessment give us the starting point we will measure against.
+• Q2 — Build business capability: financial management, business development, communication, project leadership. Capstone teams and briefs are agreed.
+• Q3 — Lead people and culture: people leadership, culture, organizational effectiveness, strategic thinking. Capstone business cases are drafted.
+• Q4 — Succeed and evaluate: governance, succession planning, capstone presentations, final assessments and program evaluation, with a recommendation on Year 2.
+
+Cadence (proposed, to be confirmed with the facilitation partner): Tier 1 meets monthly with individual coaching; Tier 2 has a monthly module with group coaching and a capstone running from Q3 into Q4; Tier 3 meets every other month, with peer learning circles between sessions. Two executive retreats are shown as an illustration; timing is flexible.
+
+Point to make: participation time is the real cost of this program, not only the budget. Sessions should be scheduled around project deadlines, and studio leaders need to protect that time.`);
+  }
+
+  // ============================================================ 9. Investment and success
+  pres.addSection({ title: "Investment and decision" });
+  {
+    const s = addContent("08  ·  INVESTMENT AND MEASURING SUCCESS", "An indicative $130K–$250K a year, measured against outcomes the firm already manages", { section: "Investment and decision" });
+    // Left: range chart
+    const lx = MX, lw = 5.9;
+    rect(s, { x: lx, y: 1.95, w: lw, h: 4.85, fill: { color: COL.white }, objectName: "Investment panel" });
+    text(s, "INDICATIVE ANNUAL INVESTMENT", { x: lx + 0.25, y: 2.12, w: 3.6, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: lx + 0.25, y: 2.45, w: lw - 0.5, h: 0.32, rectRadius: 0.05, fill: { color: COL.white }, line: { color: HEX.terracotta, width: 0.75 }, objectName: "Estimate disclaimer" });
+    text(s, "Preliminary planning estimates — not vendor quotes", { x: lx + 0.25, y: 2.45, w: lw - 0.5, h: 0.32, fontSize: 10, bold: true, color: COL.accent, align: "center", valign: "middle" });
+    const rows = [
+      ["Tier 1  ·  Senior executives", 50, 100, COL.ink],
+      ["Tier 2  ·  Emerging principals", 40, 75, COL.accent],
+      ["Tier 3  ·  Project and people leaders", 30, 55, COL.blue],
+      ["Administration, assessments, retreats", 10, 20, COL.mist],
+    ];
+    const tx = lx + 0.25, tw = lw - 0.5, scale = tw / 100; // $0–100K across the track
+    rows.forEach(([l, lo, hi, col], i) => {
+      const y = 3.0 + i * 0.68;
+      text(s, l, { x: tx, y, w: 3.6, h: 0.25, fontSize: 11, bold: true });
+      text(s, `$${lo}K–$${hi}K`, { x: tx + tw - 1.4, y, w: 1.4, h: 0.25, fontSize: 11, bold: true, align: "right" });
+      rect(s, { x: tx, y: y + 0.32, w: tw, h: 0.16, fill: { color: COL.warm }, objectName: "Scale track" });
+      rect(s, { x: tx + lo * scale, y: y + 0.32, w: (hi - lo) * scale, h: 0.16, fill: { color: col }, objectName: "Estimate range" });
+    });
+    text(s, "$0", { x: tx, y: 5.72, w: 0.6, h: 0.2, fontSize: 9, color: COL.slate });
+    text(s, "$100K", { x: tx + tw - 0.8, y: 5.72, w: 0.8, h: 0.2, fontSize: 9, color: COL.slate, align: "right" });
+    text(s, [{ text: "$130K–$250K", options: { bold: true, color: COL.ink } }, { text: "  total per year", options: { color: COL.slate, fontSize: 12 } }], { x: tx, y: 6.0, w: tw, h: 0.42, fontSize: 22 });
+    text(s, "Equivalent to roughly $650–$1,250 per employee across a 200-person firm", { x: tx, y: 6.42, w: tw, h: 0.3, fontSize: 10, color: COL.slate });
+
+    // Right: KPI tiles
+    const kx = 6.85, kw = W - MX - kx, kt = (kw - 2 * 0.15) / 3, kh = 1.4;
+    text(s, "HOW WE WILL MEASURE SUCCESS", { x: kx, y: 1.95, w: 4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    const kpis = [
+      [ICON.target, "Leadership effectiveness", "360-degree feedback, start vs. end"],
+      [ICON.heart, "Engagement and retention", "Survey scores; retention of participants"],
+      [ICON.trend, "Project profitability and utilization", "Project margin; utilization vs. target"],
+      [ICON.star, "Client satisfaction and repeat business", "Client feedback; repeat-client work"],
+      [ICON.award, "Internal promotions and succession", "Roles filled internally; ready successors"],
+      [ICON.check, "Delivery and accountability", "Schedule, budget and quality performance"],
+    ];
+    kpis.forEach(([ic, h, d], i) => {
+      const x = kx + (i % 3) * (kt + 0.15), y = 2.3 + Math.floor(i / 3) * (kh + 0.15);
+      rect(s, { x, y, w: kt, h: kh, fill: { color: COL.white }, objectName: `KPI ${i + 1}` });
+      s.addImage({ data: ic, x: x + 0.15, y: y + 0.15, w: 0.28, h: 0.28, altText: h });
+      text(s, h, { x: x + 0.15, y: y + 0.48, w: kt - 0.3, h: 0.5, fontSize: 11, bold: true });
+      text(s, d, { x: x + 0.15, y: y + 0.95, w: kt - 0.3, h: 0.4, fontSize: 10, color: COL.slate });
+    });
+    // Business case
+    const by = 5.4;
+    rect(s, { x: kx, y: by, w: kw, h: 1.4, fill: { color: COL.ink }, objectName: "Business case" });
+    text(s, "THE BUSINESS CASE", { x: kx + 0.25, y: by + 0.15, w: 3, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.stone });
+    text(s, "Weigh the investment against the cost of the alternative: external principal hires, unplanned departures of high-potential staff, and margin lost to inconsistent project leadership. We set Q1 baselines so the return is measured with the firm’s own data, not assumed.", { x: kx + 0.25, y: by + 0.45, w: kw - 0.5, h: 0.9, fontSize: 11, color: COL.white });
+    s.addNotes(
+`INVESTMENT AND MEASURING SUCCESS (about 3 minutes)
+
+Headline: an indicative $130K–$250K a year, judged against outcomes the firm already manages.
+
+Investment — be explicit that these are preliminary planning estimates, not vendor quotes:
+• Tier 1: $50K–$100K
+• Tier 2: $40K–$75K
+• Tier 3: $30K–$55K
+• Program administration, assessments and retreats: $10K–$20K
+• Total: $130K–$250K per year. Across 200 employees, that is roughly $650–$1,250 per employee (simple arithmetic). Final costs depend on the partner selected, the cohort sizes confirmed and the share of delivery handled internally.
+
+Measures (proposed key performance indicators):
+• Leadership effectiveness — 360-degree feedback at start and end.
+• Employee engagement and retention — survey results and retention of program participants.
+• Project profitability and utilization.
+• Client satisfaction and repeat business.
+• Internal promotions and succession readiness.
+• Project delivery and operational accountability.
+
+Business case: we are not promising a specific return, and this deck quotes no industry statistics. The honest framing is a comparison with the cost of the alternative — hiring principals externally, losing high-potential people, and the margin lost to inconsistent project leadership. Suggest that finance put the firm's own numbers against those three items before the budget is finalized; that tests the case using the firm's own data.
+
+Ask: which two or three of these measures matter most to this group? Those should be the headline indicators reported to the executive team.`);
+  }
+
+  // ============================================================ 10. Recommendation
+  {
+    const s = pres.addSlide({ masterName: "Dark Closing", sectionTitle: "Investment and decision" });
+    s.addImage({ path: path.join(ASSETS, "photo-colonnade.jpg"), x: 0, y: 0, w: 4.4, h: 7.5, sizing: { type: "cover", w: 4.4, h: 7.5 }, altText: "Architectural study: a colonnade casting long shadows across a plaza", objectName: "Closing image" });
+    const x0 = 5.0, w0 = W - MX - x0;
+    text(s, "09  ·  RECOMMENDATION AND NEXT STEPS", { x: x0, y: 0.55, w: w0, h: 0.3, fontSize: 10, bold: true, charSpacing: 2, color: COL.stone });
+    text(s, [
+      { text: "Launch a 12-month, three-tier leadership development program — ", options: { color: COL.white } },
+      { text: "with particular emphasis on developing the next generation of principals.", options: { color: COL.stone } },
+    ], { x: x0, y: 0.95, w: w0, h: 1.45, fontSize: 24, lineSpacingMultiple: 0.98 });
+
+    const steps = [
+      ["Confirm executive sponsorship", "Name a CEO-level sponsor and a program owner"],
+      ["Identify participants", "Select each tier’s cohort, starting with Tier 2"],
+      ["Assess leadership needs", "Set baselines and individual priorities"],
+      ["Select an external partner", "Coaching and facilitation, with A/E experience"],
+      ["Finalize curriculum and budget", "Tailor modules; confirm the investment range"],
+      ["Launch the program", "Executive alignment, then cohort kick-offs"],
+    ];
+    const sw = (w0 - 2 * 0.3) / 3, sh = 1.55;
+    steps.forEach(([h, d], i) => {
+      const x = x0 + (i % 3) * (sw + 0.3), y = 2.6 + Math.floor(i / 3) * (sh + 0.15);
+      rect(s, { x, y, w: sw, h: 0.04, fill: { color: i === 0 ? COL.accent : COL.mist }, objectName: `Step ${i + 1} rule` });
+      text(s, String(i + 1).padStart(2, "0"), { x, y: y + 0.15, w: 0.6, h: 0.35, fontSize: 18, color: i === 0 ? COL.stone : COL.mist });
+      text(s, h, { x, y: y + 0.52, w: sw, h: 0.55, fontSize: 13, bold: true, color: COL.white });
+      text(s, d, { x, y: y + 1.08, w: sw, h: 0.45, fontSize: 11, color: COL.stone });
+    });
+    text(s, [
+      { text: "Decision requested today:  ", options: { bold: true, color: COL.white } },
+      { text: "confirm sponsorship and authorize steps 2–5 to prepare the launch.", options: { color: COL.stone } },
+    ], { x: x0, y: 5.95, w: w0, h: 0.3, fontSize: 12 });
+    text(s, "“Build the leadership capacity today that will determine the firm’s success tomorrow.”", { x: x0, y: 6.35, w: w0, h: 0.7, fontSize: 18, italic: true, color: COL.white, valign: "middle" });
+    s.addNotes(
+`RECOMMENDATION AND NEXT STEPS (about 3 minutes, then open discussion)
+
+Recommendation: launch a 12-month, three-tier leadership development program, with particular emphasis on developing the next generation of principals.
+
+Next steps:
+1. Confirm executive sponsorship — a CEO-level sponsor and a named program owner.
+2. Identify participants for each tier — start with Tier 2 nominations, because that is the centerpiece.
+3. Conduct a leadership needs assessment — establish baselines and individual priorities; this also tests the pressures we discussed on slide 2.
+4. Select an external coaching and facilitation partner — ideally with experience in architecture and engineering firms; compare at least two or three options.
+5. Finalize curriculum and budget — replace the planning estimates with real proposals.
+6. Launch the program — executive alignment first, then cohort kick-offs.
+
+The decision requested today: confirm sponsorship and authorize steps 2–5 so that we come back with a firm launch plan and budget.
+
+Close by reading the line on the slide: "Build the leadership capacity today that will determine the firm's success tomorrow."
+
+Then open the floor: what would need to be true for this group to commit?`);
+  }
+
+  await pres.writeFile({ fileName: OUT_FILE });
+  await applyTheme(OUT_FILE, THEME);
+  console.log("wrote", OUT_FILE);
+})();
