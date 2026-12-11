@@ -139,7 +139,7 @@ function addContent(eyebrow, title, opts = {}) {
     text(s, "EXECUTIVE LEADERSHIP DEVELOPMENT PROGRAM", { x: 0.7, y: 0.7, w: 7, h: 0.3, fontSize: 10, bold: true, charSpacing: 2, color: COL.stone });
     text(s, "Building the Next Generation of Leaders", { x: 0.7, y: 1.55, w: 6.9, h: 1.7, fontSize: 40, color: COL.white, lineSpacingMultiple: 0.95, valign: "bottom" });
     text(s, "A Comprehensive Executive Coaching and Leadership Development Program for a 200-Person Architecture Firm", { x: 0.7, y: 3.45, w: 6.6, h: 0.8, fontSize: 16, color: COL.stone });
-    text(s, "The firm’s next chapter will be led by people who can hold four things in balance — and that capability can be deliberately built.", { x: 0.7, y: 4.55, w: 6.6, h: 0.7, fontSize: 14, italic: true, color: COL.white });
+    text(s, "The firm’s next chapter will be led by people who hold four things in balance — while staying hungry, humble and smart. That capability can be deliberately built.", { x: 0.7, y: 4.4, w: 6.6, h: 0.9, fontSize: 14, italic: true, color: COL.white });
     const four = ["Design excellence", "Business performance", "Client relationships", "People leadership"];
     four.forEach((t, i) => {
       const x = 0.7 + i * 1.68;
@@ -167,7 +167,7 @@ Note on imagery: the architectural images in this deck are abstract studies crea
   {
     const s = addContent("01  ·  THE CASE FOR ACTION", "As the firm grows, leadership capacity — not design talent — becomes the constraint on performance", { section: "The case for action" });
     const items = [
-      ["Practice maturity", "From founder-led instinct to shared systems, roles and accountability"],
+      ["Practice maturity", "From founder-led instinct to shared systems — without diluting a hungry, humble, smart culture"],
       ["Principal succession", "Preparing the next generation to lead, own and govern the firm"],
       ["Technical to business leadership", "Equipping strong architects to lead clients, finances and teams"],
       ["Profitability and accountability", "Turning delivery discipline into predictable project margins"],
@@ -228,27 +228,44 @@ Important: these are common pressures in growing A/E practices, offered as a fra
       { n: "TIER 2", name: "Emerging Principals and Business Leaders", p: "12–15 participants", roles: "Associates, senior associates, studio directors, future principals", focus: "Build the future principal group", w: 5.9, fill: COL.accent, fc: COL.white },
       { n: "TIER 3", name: "Project and People Leaders", p: "20–30 participants", roles: "Project managers, project architects, team leaders, emerging managers", focus: "Lead projects and people", w: 7.5, fill: COL.stone, fc: COL.ink },
     ];
-    const x0 = 1.25, y0 = 2.0, bh = 1.22, gap = 0.14;
+    const x0 = 1.25, y0 = 1.95, bh = 0.98, gap = 0.1;
     tiers.forEach((t, i) => {
       const y = y0 + i * (bh + gap);
       rect(s, { x: x0, y, w: t.w, h: bh, fill: { color: t.fill }, objectName: `${t.n} band` });
-      text(s, t.n, { x: x0 + 0.22, y: y + 0.18, w: 1.2, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: t.fc });
-      text(s, t.name, { x: x0 + 0.22, y: y + 0.45, w: t.w - 2.2, h: 0.65, fontSize: 15, bold: true, color: t.fc });
-      text(s, t.p, { x: x0 + t.w - 1.95, y: y + 0.18, w: 1.75, h: 0.3, fontSize: 12, bold: true, color: t.fc, align: "right" });
-      text(s, t.focus, { x: x0 + t.w - 1.95, y: y + 0.5, w: 1.75, h: 0.55, fontSize: 10, color: t.fc, align: "right" });
+      text(s, t.n, { x: x0 + 0.22, y: y + 0.12, w: 1.2, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: t.fc });
+      text(s, t.name, { x: x0 + 0.22, y: y + 0.36, w: t.w - 2.2, h: 0.58, fontSize: 15, bold: true, color: t.fc });
+      text(s, t.p, { x: x0 + t.w - 1.95, y: y + 0.12, w: 1.75, h: 0.3, fontSize: 12, bold: true, color: t.fc, align: "right" });
+      text(s, t.focus, { x: x0 + t.w - 1.95, y: y + 0.42, w: 1.75, h: 0.55, fontSize: 10, color: t.fc, align: "right" });
       // leader line from band to the roles column
       if (x0 + t.w < 9.05) s.addShape(pres.shapes.LINE, { x: x0 + t.w + 0.12, y: y + bh / 2, w: 9.0 - (x0 + t.w + 0.12), h: 0, line: { color: HEX.mist, width: 0.75, dashType: "sysDot" }, objectName: `${t.n} leader` });
-      text(s, t.roles, { x: 9.2, y: y + 0.2, w: 3.5, h: 0.85, fontSize: 12, color: COL.slate, valign: "middle" });
+      text(s, t.roles, { x: 9.2, y: y + 0.07, w: 3.5, h: 0.84, fontSize: 12, color: COL.slate, valign: "middle" });
     });
     // progression arrow on the left
     s.addShape(pres.shapes.LINE, { x: 0.8, y: y0, w: 0, h: 3 * bh + 2 * gap, line: { color: HEX.terracotta, width: 1.5, beginArrowType: "triangle" }, objectName: "Progression arrow" });
-    text(s, "Progression", { x: 0.18, y: 4.45, w: 0.4, h: 1.5, fontSize: 9, bold: true, color: COL.accent, vert: "vert270", align: "center", valign: "middle" });
+    text(s, "Progression", { x: 0.18, y: y0, w: 0.4, h: 3 * bh + 2 * gap, fontSize: 9, bold: true, color: COL.accent, vert: "vert270", align: "center", valign: "middle" });
 
-    rect(s, { x: MX, y: 6.15, w: CW, h: 0.7, fill: { color: COL.white }, objectName: "Pipeline note" });
+    // Foundation slab: the firm's culture, on which every tier is built
+    const fy = y0 + 3 * bh + 3 * gap + 0.02, fh = 1.3, fx = x0, fw = W - MX - x0;
+    rect(s, { x: fx, y: fy, w: fw, h: fh, fill: { color: COL.graphite }, objectName: "Culture foundation" });
+    text(s, "FOUNDATION", { x: fx + 0.22, y: fy + 0.13, w: 2.4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.stone });
+    text(s, "Our culture: hungry, humble, smart", { x: fx + 0.22, y: fy + 0.38, w: 2.5, h: 0.5, fontSize: 13, bold: true, color: COL.white });
+    text(s, "After Patrick Lencioni, The Ideal Team Player (2016)", { x: fx + 0.22, y: fy + 0.88, w: 2.6, h: 0.36, fontSize: 10, italic: true, color: COL.mist });
+    const virtues = [
+      ["Humble", "Shares credit; puts the team’s success ahead of personal status"],
+      ["Hungry", "Self-motivated; takes initiative, keeps learning, goes beyond the minimum"],
+      ["Smart", "People smart; reads the room and knows how words and actions land"],
+    ];
+    const vx = fx + 3.0, vw = (fx + fw - 0.2 - vx - 2 * 0.25) / 3;
+    virtues.forEach(([v, d], i) => {
+      const x = vx + i * (vw + 0.25);
+      rect(s, { x, y: fy + 0.16, w: 0.05, h: fh - 0.32, fill: { color: COL.accent }, objectName: `${v} marker` });
+      text(s, v, { x: x + 0.18, y: fy + 0.13, w: vw - 0.2, h: 0.3, fontSize: 13, bold: true, color: COL.white });
+      text(s, d, { x: x + 0.18, y: fy + 0.46, w: vw - 0.2, h: 0.7, fontSize: 11, color: COL.stone });
+    });
     text(s, [
       { text: "38–53 participants in total", options: { bold: true, color: COL.ink } },
-      { text: " — roughly one in five to one in four of a 200-person firm.   Each tier prepares participants for the next, and each tier’s leaders mentor the tier below.", options: { color: COL.slate } },
-    ], { x: MX + 0.25, y: 6.15, w: CW - 0.5, h: 0.7, fontSize: 12, valign: "middle" });
+      { text: " — roughly one in five to one in four of a 200-person firm. Each tier prepares participants for the next; each tier’s leaders mentor the tier below.", options: { color: COL.slate } },
+    ], { x: MX, y: 6.58, w: CW, h: 0.3, fontSize: 11, valign: "middle" });
     s.addNotes(
 `THE THREE-TIER MODEL (about 2.5 minutes)
 
@@ -258,6 +275,12 @@ Walk the tiers top to bottom:
 • Tier 1 — Senior Executive Leadership, 6–8 people: CEO, COO, managing principals, senior principals. Their job in the program is to lead the enterprise — and to model what they ask of others.
 • Tier 2 — Emerging Principals and Business Leaders, 12–15 people: associates, senior associates, studio directors, future principals. This is the centerpiece (highlighted in terracotta) because it is where the firm's future ownership and leadership come from.
 • Tier 3 — Project and People Leaders, 20–30 people: project managers, project architects, team leaders, emerging managers. This is where most clients and most employees experience leadership day to day.
+
+The foundation — hungry, humble, smart: the three virtues of Patrick Lencioni's "ideal team player" (The Ideal Team Player, 2016), and already how this firm describes its culture. Lencioni's argument is that great teamwork needs all three together:
+• Humble — lacks excessive ego, shares credit, puts team success ahead of personal status.
+• Hungry — strong work ethic, self-motivated, takes initiative, keeps learning, goes beyond the bare minimum.
+• Smart — "people smart": emotional intelligence, reads group dynamics, understands how words and actions affect others.
+Why it is drawn as the foundation: the program develops capability (finance, clients, strategy) on top of a culture we already value. It should never produce leaders who are skilled but not humble, driven but not people smart. The virtues give every tier a shared language for selection, feedback and coaching. (Be careful to present them as Lencioni's model that the firm has adopted, not as research findings.)
 
 Why "pipeline": the stepped shape is deliberate. Each tier prepares people for the next, and leaders in each tier mentor the tier below. Participants should be able to see where they could go next.
 
@@ -286,7 +309,7 @@ Scale check: 38–53 participants is roughly 19–27% of a 200-person firm (simp
       ["Financial and business performance", "Read and steer the firm’s economics"],
       ["Executive team effectiveness", "Operate as one team, not a federation"],
       ["Organizational design and accountability", "Clarify roles and decision rights"],
-      ["Talent, culture and retention", "Shape a culture people choose to stay in"],
+      ["Talent, culture and retention", "Model hungry, humble, smart from the top"],
       ["Client and market strategy", "Choose markets and key clients deliberately"],
       ["Change leadership", "Lead the firm through its own transition"],
       ["Governance and succession planning", "Secure continuity of leadership and ownership"],
@@ -323,6 +346,8 @@ Curriculum (eight areas): enterprise leadership and strategic vision; financial 
 
 Delivery format (proposed): monthly executive workshops; individual executive coaching; strategic retreats; 360-degree assessments at the start and end of the year.
 
+Culture: Tier 1 sets the tone for hungry, humble and smart. If senior leaders take credit, stop learning or misread the room, no program below them will hold. The talent, culture and retention module and the 360s should make the three virtues visible at the top.
+
 Point to make: Tier 1 is not remedial. Its purpose is to align the executive team on direction and to make the senior group visibly own the program — the rest of the firm will take its cue from whether Tier 1 is fully engaged.
 
 Question for the room: which of these eight areas would you want to prioritize in the first quarter?`);
@@ -332,8 +357,9 @@ Question for the room: which of these eight areas would you want to prioritize i
   {
     const s = addContent("04  ·  TIER 2 — EMERGING PRINCIPALS AND BUSINESS LEADERS  ·  PROGRAM CENTERPIECE", "Tier 2 is the centerpiece: it builds the firm’s future principals and ownership pipeline", { section: "The framework", tier: 2 });
     // Top band: audience + why it matters most
-    text(s, "12–15", { x: MX, y: 1.95, w: 2.4, h: 0.85, fontSize: 44, color: COL.accent });
-    text(s, "high-potential leaders: associates, senior associates, studio directors and future principals", { x: MX, y: 2.8, w: 3.0, h: 0.75, fontSize: 12, color: COL.slate });
+    text(s, "12–15", { x: MX, y: 1.88, w: 2.4, h: 0.8, fontSize: 44, color: COL.accent });
+    text(s, "high-potential leaders: associates, senior associates, studio directors and future principals", { x: MX, y: 2.68, w: 3.3, h: 0.5, fontSize: 11, color: COL.slate });
+    text(s, "Nominated for potential and for living hungry, humble, smart", { x: MX, y: 3.16, w: 3.3, h: 0.4, fontSize: 11, bold: true, color: COL.accent });
     const why = [
       ["Succession", "Principal succession is a question of firm continuity, not only of individual careers"],
       ["Ownership", "An orderly ownership transition depends on successors who are ready to lead and invest"],
@@ -388,6 +414,8 @@ The journey (proposed sequence):
 • Phase C — Ready for principal: accountability and performance management; principal readiness, ownership and governance.
 • Capstone — teams develop a real business initiative and present it to the executive leadership team. This gives Tier 1 direct visibility of the pipeline and gives participants a real stage.
 
+Culture: nominations should weigh hungry, humble and smart alongside performance. Future principals will be the firm's culture carriers and, in time, its owners. A brilliant candidate who is not humble, or not people smart, is a succession risk, not a solution. Capstone teams also show the virtues in action: who shares credit, who takes initiative, who reads the room.
+
 Point to make: the capstone is also an assessment tool. It shows the executive team, in a practical setting, who is ready for greater responsibility.
 
 Ask: are we willing to commit executive time to sponsor capstone teams and attend the Q4 presentations?`);
@@ -406,6 +434,8 @@ Ask: are we willing to commit executive time to sponsor capstone teams and atten
       { text: "Peer learning circles", options: { bullet: { indent: 12 }, breakLine: true } },
       { text: "Mentoring from Tier 2 leaders", options: { bullet: { indent: 12 } } },
     ], { x: MX + 0.3, y: 4.35, w: 2.8, h: 1.6, fontSize: 12, color: COL.white, paraSpaceAfter: 6 });
+    text(s, "CULTURE IN PRACTICE", { x: MX + 0.3, y: 5.85, w: 2.7, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.stone });
+    text(s, "Feedback and coaching use one shared language: hungry, humble, smart", { x: MX + 0.3, y: 6.12, w: 2.75, h: 0.55, fontSize: 11, color: COL.white });
 
     const clusters = [
       { t: "Leading the transition", m: ["Transitioning from designer to manager", "Resource and time management"], out: "Confident new managers" },
@@ -444,6 +474,8 @@ Where it shows up: confident new managers, employee engagement, and project deli
 
 Proposed format: practical cohort workshops, tools applied on live projects, peer learning circles, and mentoring from Tier 2 leaders — which also develops the Tier 2 mentors.
 
+Culture: Tier 3 is where hungry, humble and smart turn into everyday behavior. Hungry is taking ownership of a project, humble is sharing credit with the team, and smart is reading a client meeting or a tense team well. Feedback, coaching and conflict resolution will use those three words as their shared language.
+
 Point to make: this tier is deliberately practical. The test is whether a project manager uses a tool on a live project the following week.`);
   }
 
@@ -452,7 +484,7 @@ Point to make: this tier is deliberately practical. The test is whether a projec
   {
     const s = addContent("06  ·  HOW THE TIERS WORK TOGETHER", "The tiers work as one system: direction flows down, talent and insight flow up", { section: "Making it work", tier: "all" });
     const rows = [
-      { k: "TIER 1", v: "Sets direction", d: "Strategy, culture and standards for the whole firm", fill: COL.ink, fc: COL.white },
+      { k: "TIER 1", v: "Sets direction", d: "Strategy, standards, and a hungry, humble, smart culture", fill: COL.ink, fc: COL.white },
       { k: "TIER 2", v: "Translates strategy into performance", d: "Business results today and firm leadership tomorrow", fill: COL.accent, fc: COL.white },
       { k: "TIER 3", v: "Executes through projects and people", d: "Delivery, teams and client experience", fill: COL.stone, fc: COL.ink },
     ];
@@ -504,6 +536,8 @@ Four integration mechanisms (proposed):
 3. Shared strategic initiatives — mixed-tier teams work on real firm priorities, so the program produces useful work, not only learning.
 4. Knowledge transfer — client, technical and business know-how is deliberately passed to the next generation.
 
+Culture: cross-tier mentoring is how hungry, humble and smart are passed on. They are learned more from watching senior people than from any workshop.
+
 Point to make: this is what distinguishes a capability-building initiative from a training catalog. Without these connections, you have three separate courses.`);
   }
 
@@ -528,7 +562,7 @@ Point to make: this is what distinguishes a capability-building initiative from 
     const focus = [
       "Leadership assessment · Program launch · Strategic alignment · Initial curriculum",
       "Financial management · Business development · Communication · Project leadership",
-      "People leadership · Culture · Organizational effectiveness · Strategic thinking",
+      "People leadership · Culture: hungry, humble, smart · Organizational effectiveness · Strategic thinking",
       "Governance · Succession planning · Capstone presentations · Final assessments and evaluation",
     ];
     const fy = 2.55, fh = 1.0;
@@ -595,6 +629,8 @@ By quarter:
 • Q3 — Lead people and culture: people leadership, culture, organizational effectiveness, strategic thinking. Capstone business cases are drafted.
 • Q4 — Succeed and evaluate: governance, succession planning, capstone presentations, final assessments and program evaluation, with a recommendation on Year 2.
 
+Culture: the Q1 baseline 360s should include the hungry, humble and smart behaviors, so they can be measured again in Q4. Q3's culture work makes them explicit at every tier.
+
 Cadence (proposed, to be confirmed with the facilitation partner): Tier 1 meets monthly with individual coaching; Tier 2 has a monthly module with group coaching and a capstone running from Q3 into Q4; Tier 3 meets every other month, with peer learning circles between sessions. Two executive retreats are shown as an illustration; timing is flexible.
 
 Point to make: participation time is the real cost of this program, not only the budget. Sessions should be scheduled around project deadlines, and studio leaders need to protect that time.`);
@@ -633,7 +669,7 @@ Point to make: participation time is the real cost of this program, not only the
     const kx = 6.85, kw = W - MX - kx, kt = (kw - 2 * 0.15) / 3, kh = 1.4;
     text(s, "HOW WE WILL MEASURE SUCCESS", { x: kx, y: 1.95, w: 4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
     const kpis = [
-      [ICON.target, "Leadership effectiveness", "360-degree feedback, start vs. end"],
+      [ICON.target, "Leadership effectiveness", "360s, including hungry, humble, smart"],
       [ICON.heart, "Engagement and retention", "Survey scores; retention of participants"],
       [ICON.trend, "Project profitability and utilization", "Project margin; utilization vs. target"],
       [ICON.star, "Client satisfaction and repeat business", "Client feedback; repeat-client work"],
@@ -665,7 +701,7 @@ Investment — be explicit that these are preliminary planning estimates, not ve
 • Total: $130K–$250K per year. Across 200 employees, that is roughly $650–$1,250 per employee (simple arithmetic). Final costs depend on the partner selected, the cohort sizes confirmed and the share of delivery handled internally.
 
 Measures (proposed key performance indicators):
-• Leadership effectiveness — 360-degree feedback at start and end.
+• Leadership effectiveness — 360-degree feedback at start and end, including the hungry, humble, smart behaviors.
 • Employee engagement and retention — survey results and retention of program participants.
 • Project profitability and utilization.
 • Client satisfaction and repeat business.
@@ -690,7 +726,7 @@ Ask: which two or three of these measures matter most to this group? Those shoul
 
     const steps = [
       ["Confirm executive sponsorship", "Name a CEO-level sponsor and a program owner"],
-      ["Identify participants", "Select each tier’s cohort, starting with Tier 2"],
+      ["Identify participants", "Tier 2 first; select for hungry, humble, smart"],
       ["Assess leadership needs", "Set baselines and individual priorities"],
       ["Select an external partner", "Coaching and facilitation, with A/E experience"],
       ["Finalize curriculum and budget", "Tailor modules; confirm the investment range"],
@@ -716,7 +752,7 @@ Recommendation: launch a 12-month, three-tier leadership development program, wi
 
 Next steps:
 1. Confirm executive sponsorship — a CEO-level sponsor and a named program owner.
-2. Identify participants for each tier — start with Tier 2 nominations, because that is the centerpiece.
+2. Identify participants for each tier — start with Tier 2 nominations, because that is the centerpiece. Use hungry, humble and smart as explicit selection criteria alongside performance.
 3. Conduct a leadership needs assessment — establish baselines and individual priorities; this also tests the pressures we discussed on slide 2.
 4. Select an external coaching and facilitation partner — ideally with experience in architecture and engineering firms; compare at least two or three options.
 5. Finalize curriculum and budget — replace the planning estimates with real proposals.
