@@ -754,7 +754,7 @@ Next steps:
 1. Confirm executive sponsorship — a CEO-level sponsor and a named program owner.
 2. Identify participants for each tier — start with Tier 2 nominations, because that is the centerpiece. Use hungry, humble and smart as explicit selection criteria alongside performance.
 3. Conduct a leadership needs assessment — establish baselines and individual priorities; this also tests the pressures we discussed on slide 2.
-4. Select an external coaching and facilitation partner — ideally with experience in architecture and engineering firms; compare at least two or three options.
+4. Select an external coaching and facilitation partner — ideally with experience in architecture and engineering firms; compare at least two or three options. Appendix A covers Insperity; Appendices C and D compare BetterUp and its alternatives and set out the evaluation criteria.
 5. Finalize curriculum and budget — replace the planning estimates with real proposals.
 6. Launch the program — executive alignment first, then cohort kick-offs.
 
@@ -922,6 +922,133 @@ Link to the culture: emotional intelligence is the "smart" in hungry, humble and
 Where to find the courses: log into the Insperity employee portal, open Training or the Learning Portal, select Full Catalog, search the subject areas above, and check the targeted curricula and virtual instructor-led courses.
 
 Important: these are recommended subjects and search terms, not a verified list of Insperity course titles. Once we have a catalog export or screenshots from the firm's account, the specific courses can be mapped into each tier's learning path.`);
+  }
+
+  // ============================================================ 13. Appendix C — coaching platform landscape
+  {
+    const s = addContent("APPENDIX C  ·  COACHING PROVIDER LANDSCAPE  ·  BETTERUP AND ALTERNATIVES", "Eight coaching platforms compared: offers differ widely, and almost none publish standard pricing", { section: "Appendix" });
+    const SHORT = ["CoachHub", "EZRA", "Torch", "Growthspace", "Bravely"];
+    const data = [
+      ["BetterUp", "Leadership and employee coaching", "Large global coaching network, AI coaching, wellbeing", "Comprehensive employee development", "Enterprise cost and implementation", "Custom enterprise quote; per employee/seat"],
+      ["CoachHub", "Digital coaching and leadership development", "Global coach network and AI assistant", "International scalability", "Similar enterprise pricing model", "Custom enterprise quote; per employee/seat"],
+      ["EZRA", "Executive and employee coaching", "Unlimited coaching options and global reach", "Executive coaching at scale", "Less emphasis on broader development formats", "Custom enterprise quote; enterprise contract"],
+      ["Torch", "Leadership coaching and mentoring", "Combines external coaching with internal mentoring", "Coaching plus mentoring", "More specialized leadership approach", "Custom enterprise quote; enterprise contract"],
+      ["Growthspace", "Leadership and skills development", "Expert-led programs and measurable outcomes", "Skills-based development", "Less traditional coaching-centric model", "Custom annual contract"],
+      ["Bravely", "Employee coaching", "On-demand coaching and employee accessibility", "Accessible employee coaching", "Different service and contract structure", "Annual subscription; ~$43K average contract value (Vendr)*"],
+      ["Exec.com", "Executive and manager development", "Human coaching combined with AI roleplay", "AI practice and manager development", "Platform and coaching costs may be separate", "$20–$39/seat/month (platform); coaching may cost extra*"],
+      ["Valence", "AI leadership coaching", "AI-powered coaching at workforce scale", "Scalable AI coaching", "No traditional human coach network", "Custom enterprise quote; enterprise contract"],
+    ];
+    const hdr = (t) => ({ text: t, options: { bold: true, fontSize: 9, color: COL.white, fill: { color: COL.ink }, charSpacing: 1 } });
+    const rows = [[hdr("PROVIDER"), hdr("CORE OFFERING"), hdr("KEY DIFFERENTIATOR"), hdr("BIGGEST STRENGTH"), hdr("POTENTIAL CONSIDERATION"), hdr("PUBLIC PRICING")]];
+    data.forEach((r) => {
+      const sl = SHORT.includes(r[0]);
+      const fill = { color: sl ? COL.white : COL.warm };
+      rows.push(r.map((c, j) => ({ text: c, options: {
+        fill, fontSize: j === 0 ? 11 : 10, bold: j === 0,
+        color: j === 0 ? (sl ? COL.accent : COL.ink) : (j === 5 ? COL.ink : COL.slate),
+      } })));
+    });
+    s.addTable(rows, {
+      x: MX, y: 1.95, w: CW, colW: [1.3, 1.85, 2.3, 1.85, 2.13, 2.703], rowH: [0.32].concat(Array(8).fill(0.46)),
+      fontSize: 10, valign: "middle", margin: [0.03, 0.08, 0.03, 0.08],
+      border: { type: "solid", pt: 0.5, color: HEX.stone }, objectName: "Provider comparison table",
+    });
+    text(s, [
+      { text: "Highlighted names and white rows: recommended shortlist.   ", options: { color: COL.accent, bold: true } },
+      { text: "*Bravely’s figure is a reported average contract value, not a published per-employee price; Exec.com’s price covers the platform, not all human coaching. Pricing in USD from publicly available information and third-party market comparisons as supplied for this proposal (December 2026); not independently verified.", options: { color: COL.slate } },
+    ], { x: MX, y: 6.32, w: CW, h: 0.6, fontSize: 10, italic: true });
+    s.addNotes(
+`APPENDIX C — COACHING PROVIDER LANDSCAPE (reference for next step 4: select an external coaching and facilitation partner)
+
+What the table shows: BetterUp and seven alternatives in corporate coaching and leadership development, with each one's core offering, differentiator, main strength, main consideration and public pricing.
+
+Key finding on pricing: most providers do not publish standard enterprise pricing. BetterUp, CoachHub, EZRA, Torch, Growthspace and Valence all require a quote. The only public figures are:
+• Bravely — about $43,000 average contract value, as reported by Vendr. This is an average contract value, not a published per-employee price.
+• Exec.com — $20–$39 per seat per month for the platform. Human coaching may cost extra, so this is not an all-inclusive coaching price.
+
+How to read the landscape for our firm:
+• Several of these platforms are built to coach large workforces. Our program involves about 38–53 participants, so ask each provider to scope and price the program for those cohorts, not per head across the whole firm.
+• Valence is AI coaching without a traditional human coach network. It could add support between sessions, but it does not replace the executive coaching proposed for Tier 1 and Tier 2.
+
+Source caveat: the information comes from provider websites, published pricing and third-party market comparisons, as summarized for this proposal in December 2026. None of it has been independently verified.`);
+  }
+
+  // ============================================================ 14. Appendix D — shortlist and evaluation
+  {
+    const s = addContent("APPENDIX D  ·  PROVIDER SHORTLIST AND EVALUATION CRITERIA", "Shortlist five providers and request like-for-like proposals scoped to our program’s cohorts", { section: "Appendix" });
+    const top = 1.95;
+    // Column 1: network size chart
+    const c1x = MX, c1w = 3.85, ch = 4.05;
+    rect(s, { x: c1x, y: top, w: c1w, h: ch, fill: { color: COL.white }, objectName: "Network chart panel" });
+    text(s, "REPORTED COACH AND EXPERT NETWORK SIZE", { x: c1x + 0.2, y: top + 0.15, w: c1w - 0.4, h: 0.45, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    s.addChart(pres.charts.BAR, [{ name: "Coaches / experts", labels: ["BetterUp", "CoachHub", "Growthspace", "EZRA"], values: [4000, 3500, 2500, 2000] }], {
+      x: c1x + 0.1, y: top + 0.6, w: c1w - 0.2, h: 2.4,
+      barDir: "bar", catAxisOrientation: "maxMin", barGapWidthPct: 55,
+      chartColors: [HEX.terracotta], showLegend: false, showTitle: false,
+      showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '#,##0"+"',
+      dataLabelColor: HEX.charcoal, dataLabelFontSize: 10, dataLabelFontFace: "+mn-lt",
+      catAxisLabelColor: HEX.slate, catAxisLabelFontSize: 10, catAxisLabelFontFace: "+mn-lt",
+      catAxisLineShow: false, valAxisHidden: true, valAxisMaxVal: 5000, valAxisMinVal: 0,
+      valGridLine: { style: "none" }, catGridLine: { style: "none" },
+      altText: "Bar chart of provider-reported coach and expert network sizes: BetterUp 4,000+, CoachHub 3,500+, Growthspace 2,500+, EZRA 2,000+",
+      objectName: "Network size chart",
+    });
+    text(s, "Approximate, provider-reported figures; not independently audited, and network definitions differ. Size alone says little about fit for an architecture firm.", { x: c1x + 0.2, y: top + 3.05, w: c1w - 0.4, h: 0.9, fontSize: 10, italic: true, color: COL.slate });
+
+    // Column 2: shortlist
+    const c2x = c1x + c1w + 0.25, c2w = 4.15;
+    text(s, "RECOMMENDED SHORTLIST", { x: c2x, y: top, w: c2w, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    const sl = [
+      ["CoachHub", "Closest direct BetterUp competitor", "Global coaching and workforce development"],
+      ["EZRA", "Executive coaching, unlimited-session options", "Tier 1 and Tier 2 executive coaching"],
+      ["Torch", "Coaching combined with mentoring", "Cross-tier mentoring and leadership change"],
+      ["Growthspace", "Measurable skill development", "Tier 3 skills and outcome reporting"],
+      ["Bravely", "Accessible, on-demand coaching", "Coaching access beyond the cohorts"],
+    ];
+    const sh = 0.66, sg = 0.08;
+    sl.forEach(([n, d, f], i) => {
+      const y = top + 0.33 + i * (sh + sg);
+      rect(s, { x: c2x, y, w: c2w, h: sh, fill: { color: COL.white }, objectName: `Shortlist ${n}` });
+      text(s, String(i + 1), { x: c2x + 0.15, y: y + 0.1, w: 0.3, h: 0.3, fontSize: 14, color: COL.accent });
+      text(s, [{ text: n, options: { bold: true, color: COL.ink } }, { text: "  ·  " + d, options: { color: COL.slate, fontSize: 10 } }], { x: c2x + 0.45, y: y + 0.08, w: c2w - 0.55, h: 0.3, fontSize: 12 });
+      text(s, "Compare for: " + f, { x: c2x + 0.45, y: y + 0.38, w: c2w - 0.55, h: 0.26, fontSize: 10, color: COL.accent });
+    });
+
+    // Column 3: what to request
+    const c3x = c2x + c2w + 0.25, c3w = W - MX - c3x;
+    rect(s, { x: c3x, y: top, w: c3w, h: ch, fill: { color: COL.ink }, objectName: "Request panel" });
+    text(s, "REQUEST FROM EACH PROVIDER", { x: c3x + 0.2, y: top + 0.15, w: c3w - 0.4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.stone });
+    const req = ["Annual cost per participant", "Cost per coaching session", "Sessions included", "Coach qualifications and credentials", "Executive vs. general employee coaching", "AI coaching capabilities", "International availability and languages", "Utilization and engagement data", "ROI and leadership outcome reporting", "Minimum commitment and contract length"];
+    const chk = await icon(Fi.FiCheck, HEX.stone);
+    req.forEach((r, i) => {
+      const y = top + 0.5 + i * 0.345;
+      s.addImage({ data: chk, x: c3x + 0.2, y: y + 0.05, w: 0.18, h: 0.18, altText: "criterion" });
+      text(s, r, { x: c3x + 0.48, y, w: c3w - 0.6, h: 0.3, fontSize: 10, color: COL.white, valign: "middle" });
+    });
+
+    rect(s, { x: MX, y: 6.15, w: CW, h: 0.7, fill: { color: COL.sand }, objectName: "Scoping note" });
+    text(s, [
+      { text: "Scope every request the same way: ", options: { bold: true, color: COL.ink } },
+      { text: "the same 38–53 participants by tier, coaching frequency and 12-month term. Compare the results with Insperity (Appendix A) and with boutique coaches who specialize in A/E firms.", options: { color: COL.slate } },
+    ], { x: MX + 0.25, y: 6.15, w: CW - 0.5, h: 0.7, fontSize: 11, valign: "middle" });
+    s.addNotes(
+`APPENDIX D — SHORTLIST AND EVALUATION CRITERIA (reference for next step 4)
+
+Network size (left): BetterUp about 4,000+, CoachHub 3,500+, Growthspace 2,500+, EZRA 2,000+ coaches or experts. These are approximate figures reported by the providers, not independently audited, and each defines its network differently. For a firm of our size, coach quality and familiarity with professional-services firms matter more than network size.
+
+Recommended shortlist of five:
+1. CoachHub — the closest direct competitor to BetterUp, especially relevant for large multinational organizations. Compare for global coaching and workforce development. (coachhub.com)
+2. EZRA — a strong option for executive and leadership coaching, with global coverage and unlimited-session offerings. Compare for executive coaching, the closest match to Tier 1 and Tier 2. (helloezra.com)
+3. Torch — combines coaching, mentoring and leadership development. Compare for leadership transformation; it fits our cross-tier mentoring design. (torch.io)
+4. Growthspace — focuses on measurable skill development, expert-led programs and organizational outcomes. Compare for measurable employee development. (growthspace.com)
+5. Bravely — accessible, on-demand professional coaching across employee populations. Compare for employee coaching access. (workbravely.com)
+BetterUp itself should stay in the comparison as the benchmark.
+
+Request the same ten metrics from each provider: annual cost per participant (or per employee), cost per coaching session, number of sessions included, coach qualifications and credentials, executive versus general employee coaching, AI coaching capabilities, international availability and languages, employee utilization and engagement, ROI and leadership outcome reporting, and minimum commitment and contract length.
+
+To compare like for like, give every provider the same brief: the same participants by tier, the same coaching frequency and the same 12-month term. Then compare the responses with Insperity's offering (Appendix A) and with boutique executive coaches who know architecture and engineering firms. This feeds directly into next step 5: finalize curriculum and budget.
+
+Source caveat: provider descriptions and figures are as supplied for this proposal (December 2026) and have not been independently verified.`);
   }
 
   await pres.writeFile({ fileName: OUT_FILE });
