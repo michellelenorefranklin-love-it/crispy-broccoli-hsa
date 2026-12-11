@@ -1,6 +1,6 @@
 # Executive Leadership Development Program — executive presentation
 
-A 10-slide, 16:9 proposal deck for the CEO, managing principals and executive leadership team of a 200-person architecture firm. It proposes a 12-month, three-tier leadership development and executive coaching program, with Tier 2 (emerging principals) as the centerpiece.
+A 10-slide, 16:9 proposal deck (plus two appendix slides) for the CEO, managing principals and executive leadership team of a 200-person architecture firm. It proposes a 12-month, three-tier leadership development and executive coaching program, with Tier 2 (emerging principals) as the centerpiece.
 
 | File | What it is |
 |---|---|
@@ -24,9 +24,15 @@ A 10-slide, 16:9 proposal deck for the CEO, managing principals and executive le
 9. Investment ($130K–$250K, preliminary planning estimates) and measures
 10. Recommendation and next steps
 
+Appendix
+
+11. A: Insperity learning and development resources (library, formats, advertised services, how they could fit)
+12. B: Ten leadership subject areas mapped to the tiers, five priority areas, and where to find the courses in the Insperity portal
+
 ## Notes on content
 
 - The firm's culture, hungry, humble and smart, runs through the deck. Slide 3 shows it as the foundation under the three tiers, with each virtue defined and attributed to Patrick Lencioni, *The Ideal Team Player* (2016). Slides 1, 2 and 4–10 then show where it applies: nomination criteria, coaching language, 360s and next steps.
+- The Insperity figures and services come from Insperity's published information as supplied for this proposal and are not independently verified. The subject areas are recommended search terms, not verified course titles.
 - No statistics, research findings or vendor capabilities are cited. The only figures are the cohort sizes and cost ranges in the brief, plus simple arithmetic from them (38–53 participants; about $650–$1,250 per employee).
 - Cadence, milestones, deliverables and Tier 3 format are marked as proposed.
 - The images are abstract architectural studies rendered for this deck, not photographs. Before presenting, consider swapping in photography of the firm's own projects (right-click the image in PowerPoint, then Change Picture).

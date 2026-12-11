@@ -765,6 +765,165 @@ Close by reading the line on the slide: "Build the leadership capacity today tha
 Then open the floor: what would need to be true for this group to commit?`);
   }
 
+  // ============================================================ 11. Appendix A — Insperity resources
+  pres.addSection({ title: "Appendix" });
+  {
+    const s = addContent("APPENDIX A  ·  INSPERITY LEARNING AND DEVELOPMENT RESOURCES", "Insperity’s learning portal could supply the self-paced and virtual content between coached sessions", { section: "Appendix" });
+    const AI = {
+      monitor: await icon(Fi.FiMonitor, HEX.terracotta),
+      video: await icon(Fi.FiVideo, HEX.terracotta),
+      play: await icon(Fi.FiPlayCircle, HEX.terracotta),
+      book: await icon(Fi.FiBookOpen, HEX.terracotta),
+      path: await icon(Fi.FiGitBranch, HEX.terracotta),
+    };
+    // Column 1: library and formats
+    const c1x = MX, c1w = 3.95, top = 1.95, ph = 4.3;
+    rect(s, { x: c1x, y: top, w: c1w, h: ph, fill: { color: COL.white }, objectName: "Library panel" });
+    text(s, "LEARNING LIBRARY", { x: c1x + 0.25, y: top + 0.18, w: 3.4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    text(s, "6,500+", { x: c1x + 0.25, y: top + 0.45, w: 3.4, h: 0.7, fontSize: 36, color: COL.accent });
+    text(s, "self-paced learning titles from more than 200 publishers, including leadership and business skills content", { x: c1x + 0.25, y: top + 1.12, w: 3.45, h: 0.62, fontSize: 11, color: COL.slate });
+    text(s, "FORMATS", { x: c1x + 0.25, y: top + 1.92, w: 3.4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    const fmts = [[AI.monitor, "Self-paced online courses"], [AI.video, "Instructor-led virtual classes"], [AI.play, "Videos"], [AI.book, "Book summaries"], [AI.path, "Customized learning paths"]];
+    fmts.forEach(([ic, t], i) => {
+      const y = top + 2.27 + i * 0.4;
+      s.addImage({ data: ic, x: c1x + 0.25, y: y + 0.03, w: 0.24, h: 0.24, altText: t });
+      text(s, t, { x: c1x + 0.62, y, w: 3.0, h: 0.3, fontSize: 12, valign: "middle" });
+    });
+
+    // Column 2: other advertised services
+    const c2x = c1x + c1w + 0.25, c2w = 3.6;
+    text(s, "ALSO ADVERTISED BY INSPERITY", { x: c2x, y: top, w: c2w, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    const svc = [
+      ["Leadership coaching and consulting", "Could support Tier 1 and Tier 2 coaching"],
+      ["Leadership assessments", "Could support the Q1 and Q4 assessments"],
+      ["Programs for emerging leaders and experienced executives", "Compare against Tier 2 and Tier 1 needs"],
+      ["Career pathing and succession planning", "Relevant to principal readiness and governance"],
+    ];
+    const sh = 0.9, sg = 0.12;
+    svc.forEach(([h, d], i) => {
+      const y = top + 0.35 + i * (sh + sg);
+      rect(s, { x: c2x, y, w: c2w, h: sh, fill: { color: COL.white }, objectName: `Service ${i + 1}` });
+      text(s, h, { x: c2x + 0.2, y: y + 0.1, w: c2w - 0.4, h: 0.45, fontSize: 12, bold: true });
+      text(s, d, { x: c2x + 0.2, y: y + 0.58, w: c2w - 0.4, h: 0.25, fontSize: 10, color: COL.slate });
+    });
+
+    // Column 3: how it fits
+    const c3x = c2x + c2w + 0.25, c3w = W - MX - c3x;
+    rect(s, { x: c3x, y: top, w: c3w, h: ph, fill: { color: COL.ink }, objectName: "Fit panel" });
+    text(s, "HOW IT COULD FIT THE PROGRAM", { x: c3x + 0.25, y: top + 0.18, w: c3w - 0.5, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.stone });
+    text(s, "Insperity could provide", { x: c3x + 0.25, y: top + 0.55, w: c3w - 0.5, h: 0.3, fontSize: 13, bold: true, color: COL.white });
+    text(s, [
+      { text: "Foundation content between sessions", options: { bullet: { indent: 12 }, breakLine: true } },
+      { text: "Virtual classes for Tier 3 skills", options: { bullet: { indent: 12 }, breakLine: true } },
+      { text: "Learning paths for each tier", options: { bullet: { indent: 12 } } },
+    ], { x: c3x + 0.25, y: top + 0.9, w: c3w - 0.45, h: 1.0, fontSize: 11, color: COL.stone, paraSpaceAfter: 4 });
+    text(s, "The program still needs", { x: c3x + 0.25, y: top + 2.0, w: c3w - 0.5, h: 0.3, fontSize: 13, bold: true, color: COL.white });
+    text(s, [
+      { text: "Facilitation grounded in A/E practice", options: { bullet: { indent: 12 }, breakLine: true } },
+      { text: "Capstones, retreats, mentoring", options: { bullet: { indent: 12 }, breakLine: true } },
+      { text: "Coaching on hungry, humble, smart", options: { bullet: { indent: 12 } } },
+    ], { x: c3x + 0.25, y: top + 2.35, w: c3w - 0.45, h: 1.0, fontSize: 11, color: COL.stone, paraSpaceAfter: 4 });
+    text(s, "Evaluate Insperity alongside other partners in next step 4.", { x: c3x + 0.25, y: top + 3.55, w: c3w - 0.5, h: 0.55, fontSize: 11, italic: true, color: COL.white });
+
+    text(s, "Source: Insperity’s published learning and development information, as summarized for this proposal (December 2026). Capabilities are as advertised by Insperity and have not been independently verified; confirm content, access and pricing for the firm’s account.", { x: MX, y: 6.38, w: CW, h: 0.45, fontSize: 10, italic: true, color: COL.slate });
+    s.addNotes(
+`APPENDIX A — INSPERITY LEARNING AND DEVELOPMENT RESOURCES (reference; use if asked about content sources or cost)
+
+What Insperity offers, according to its own published learning and development information:
+• A learning portal with 6,500+ self-paced learning titles from more than 200 publishers, including leadership and business skills content.
+• Formats: self-paced online courses, instructor-led virtual classes, videos, book summaries and customized learning paths.
+• Also advertised: leadership coaching and consulting; leadership assessments; development programs for emerging leaders and experienced executives; career pathing and succession planning.
+
+How it could fit (proposal):
+• Insperity is best placed as the content layer: foundation knowledge that participants complete between coached sessions, virtual classes for practical Tier 3 skills, and a learning path for each tier.
+• It does not replace the parts of the program that make it a capability-building initiative: facilitation grounded in architecture practice, Tier 2 capstones, executive retreats, cross-tier mentoring, and coaching on hungry, humble and smart.
+• Insperity's coaching, assessment and succession offerings should be evaluated in next step 4 (select an external coaching and facilitation partner), side by side with other options.
+
+Cost: if the firm already has access to the Insperity portal, check what our current agreement includes. Self-paced content may cost little or nothing extra, which could reduce the Tier 3 and administration estimates. That has not been confirmed.
+
+Caveat: these figures and services come from Insperity's own published materials and have not been independently verified for this proposal.`);
+  }
+
+  // ============================================================ 12. Appendix B — subject areas
+  {
+    const s = addContent("APPENDIX B  ·  LEADERSHIP SUBJECT AREAS FOR THE INSPERITY CATALOG", "Ten subject areas mapped to the three tiers; five form the priority foundation", { section: "Appendix" });
+    const areas = [
+      ["New manager development", "Moving from employee to manager; supervisory skills; fundamentals of management", "", "○", "●", true],
+      ["Communication skills", "Leadership communication; active listening; communicating with confidence", "", "○", "●", true],
+      ["Coaching and mentoring", "Coaching employees; mentoring; developing employee potential", "○", "●", "●", true],
+      ["Emotional intelligence", "Self-awareness; empathy; managing emotions", "●", "●", "●", true],
+      ["Performance management", "Setting expectations; goal setting; feedback; performance reviews", "", "●", "●", true],
+      ["Conflict resolution", "Difficult conversations; workplace conflict; negotiation", "", "○", "●", false],
+      ["Team leadership", "High-performing teams; collaboration; delegation; engagement", "", "●", "●", false],
+      ["Change management", "Leading change; managing resistance; adapting to change", "●", "●", "○", false],
+      ["Strategic leadership", "Strategic thinking; decision-making; problem-solving; business leadership", "●", "●", "", false],
+      ["Diversity and inclusion", "Inclusive leadership; diverse teams; workplace belonging", "●", "●", "●", false],
+    ];
+    const hdr = (t, align = "left") => ({ text: t, options: { bold: true, fontSize: 9, color: COL.slate, fill: { color: COL.warm }, align, charSpacing: 1 } });
+    const rows = [[hdr("#"), hdr("SUBJECT AREA"), hdr("TOPICS TO SEARCH"), hdr("T1", "center"), hdr("T2", "center"), hdr("T3", "center")]];
+    areas.forEach(([a, t, t1, t2, t3, pri], i) => {
+      const fill = { color: pri ? COL.white : COL.warm };
+      const dot = (v) => ({ text: v, options: { align: "center", color: COL.accent, fontSize: 12, fill } });
+      rows.push([
+        { text: String(i + 1), options: { bold: true, color: pri ? COL.accent : COL.slate, fill } },
+        { text: a, options: { bold: true, color: COL.ink, fill } },
+        { text: t, options: { color: COL.slate, fontSize: 10, fill } },
+        dot(t1), dot(t2), dot(t3),
+      ]);
+    });
+    const tw = 8.55;
+    s.addTable(rows, {
+      x: MX, y: 1.95, w: tw, colW: [0.35, 2.15, 4.55, 0.5, 0.5, 0.5], rowH: [0.32].concat(Array(10).fill(0.39)),
+      fontSize: 11, color: COL.ink, valign: "middle", margin: [0.03, 0.08, 0.03, 0.08],
+      border: { type: "solid", pt: 0.5, color: HEX.stone },
+      objectName: "Subject areas table",
+    });
+    text(s, [
+      { text: "●  primary   ○  supporting   ", options: { color: COL.accent } },
+      { text: "White rows: the five priority areas. These are recommended subjects and search terms, not a verified list of Insperity course titles.", options: { color: COL.slate } },
+    ], { x: MX, y: 6.33, w: tw, h: 0.5, fontSize: 10, italic: true });
+
+    // Right: priorities and how to find
+    const rx = MX + tw + 0.3, rw = W - MX - rx;
+    rect(s, { x: rx, y: 1.95, w: rw, h: 2.72, fill: { color: COL.accent }, objectName: "Priority panel" });
+    text(s, "FIVE PRIORITY AREAS", { x: rx + 0.22, y: 2.1, w: rw - 0.4, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.white });
+    const pri = ["Leadership and management fundamentals", "Emotional intelligence", "Effective communication", "Coaching and developing employees", "Performance management and accountability"];
+    pri.forEach((p, i) => {
+      text(s, String(i + 1), { x: rx + 0.22, y: 2.45 + i * 0.42, w: 0.25, h: 0.4, fontSize: 11, bold: true, color: COL.white });
+      text(s, p, { x: rx + 0.5, y: 2.45 + i * 0.42, w: rw - 0.65, h: 0.4, fontSize: 11, color: COL.white });
+    });
+    text(s, "WHERE TO FIND THE COURSES", { x: rx, y: 4.85, w: rw, h: 0.25, fontSize: 10, bold: true, charSpacing: 1.5, color: COL.slate });
+    const find = ["Log into the Insperity employee portal", "Open Training or the Learning Portal", "Select Full Catalog", "Search the subject areas in the table", "Review curricula and virtual classes"];
+    find.forEach((f, i) => {
+      const y = 5.17 + i * 0.33;
+      s.addShape(pres.shapes.OVAL, { x: rx, y: y + 0.03, w: 0.26, h: 0.26, fill: { color: COL.ink }, line: { type: "none" }, objectName: "Step marker" });
+      text(s, String(i + 1), { x: rx, y: y + 0.03, w: 0.26, h: 0.26, fontSize: 9, bold: true, color: COL.white, align: "center", valign: "middle" });
+      text(s, f, { x: rx + 0.38, y, w: rw - 0.38, h: 0.34, fontSize: 10, valign: "middle" });
+    });
+    s.addNotes(
+`APPENDIX B — LEADERSHIP SUBJECT AREAS FOR THE INSPERITY CATALOG (reference)
+
+Ten subject areas to search for in the Insperity catalog, mapped to the tiers (● primary, ○ supporting; the mapping is a proposal):
+1. New manager development — moving from employee to manager, supervisory skills, fundamentals of management.
+2. Communication skills — leadership communication, active listening, communicating with confidence.
+3. Coaching and mentoring — coaching employees, mentoring, developing employee potential.
+4. Emotional intelligence — self-awareness, empathy, managing emotions.
+5. Performance management — setting expectations, goal setting, giving feedback, performance reviews.
+6. Conflict resolution — difficult conversations, workplace conflict, negotiation.
+7. Team leadership — high-performing teams, collaboration, delegation, employee engagement.
+8. Change management — leading organizational change, managing resistance, adapting to change.
+9. Strategic leadership — strategic thinking, decision-making, problem-solving, business leadership.
+10. Diversity and inclusion — inclusive leadership, managing diverse teams, workplace belonging.
+
+Five priority areas, which give supervisors, managers and emerging leaders a good foundation: leadership and management fundamentals; emotional intelligence; effective communication; coaching and developing employees; performance management and accountability.
+
+Link to the culture: emotional intelligence is the "smart" in hungry, humble and smart, which is why it is primary for all three tiers. Coaching and mentoring supports the cross-tier mentoring described on slide 7.
+
+Where to find the courses: log into the Insperity employee portal, open Training or the Learning Portal, select Full Catalog, search the subject areas above, and check the targeted curricula and virtual instructor-led courses.
+
+Important: these are recommended subjects and search terms, not a verified list of Insperity course titles. Once we have a catalog export or screenshots from the firm's account, the specific courses can be mapped into each tier's learning path.`);
+  }
+
   await pres.writeFile({ fileName: OUT_FILE });
   await applyTheme(OUT_FILE, THEME);
   console.log("wrote", OUT_FILE);
